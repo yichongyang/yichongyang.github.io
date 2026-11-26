@@ -358,6 +358,35 @@
       font-weight: 600;
       cursor: pointer;
     }
+
+    .copyright-footer {
+      margin-top: 24px;
+      padding: 16px;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .copyright-footer strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+    }
+
+    .copyright-footer .notice-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 999px;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -398,6 +427,13 @@
 
     <button class="reset-btn" onclick="resetQuiz()">重新测试</button>
   </div>
+
+  <footer class="copyright-footer">
+    <strong>版权与使用说明</strong>
+    <div>参考来源：生命建造 - 属灵恩赐探索</div>
+    <div>本50题精简交互版本仅用于个人灵修探索、教会主日学及团契小组内部非商业性事工交流。</div>
+    <span class="notice-tag">仅供教会及个人非商业交流使用 · 请勿商用</span>
+  </footer>
 </div>
 
 <div class="bottom-bar" id="bottom-bar">
@@ -497,7 +533,6 @@
 
   const answers = {};
   const labels = ["不相符合", "偶尔符合", "经常符合", "非常符合"];
-  const scoreChoices = [0, 1, 2, 3];
 
   function renderQuestions() {
     const container = document.getElementById("questions-container");
@@ -505,7 +540,7 @@
       <div class="question-card" id="q-card-${q.id}">
         <div class="q-title"><span class="q-num">${q.id} / 50</span>${q.text}</div>
         <div class="options">
-          ${scoreChoices.map(score => `
+          ${[0, 1, 2, 3].map(score => `
             <button type="button" class="opt-btn" id="btn-${q.id}-${score}" onclick="selectOption(${q.id}, ${score})">
               <span class="score-num">${score}</span>
               <span>${labels[score]}</span>
@@ -564,25 +599,21 @@
       percent: Math.round((scores[key] / 6) * 100)
     })).sort((a, b) => b.score - a.score);
 
-    const topThreshold = sorted[2] ? sorted[2].score : 0;
+    const topThreshold = sorted[2].score;
     const topGifts = sorted.filter(item => item.score >= topThreshold && item.score > 0).slice(0, 5);
 
     const topContainer = document.getElementById("top-gifts-container");
-    if (topGifts.length === 0) {
-      topContainer.innerHTML = `<div class="top-gift-card"><p class="gift-desc">所有题目均选择了 0 分，建议根据实际服事经验重新评估。</p></div>`;
-    } else {
-      topContainer.innerHTML = topGifts.map((g, idx) => `
-        <div class="top-gift-card ${idx === 0 ? 'rank-1' : ''}">
-          <span class="gift-badge">显著恩赐 #${idx + 1}</span>
-          <div class="gift-name-row">
-            <h3>${g.name}</h3>
-            <span class="gift-score">${g.score} / 6 分 (${g.percent}%)</span>
-          </div>
-          <div class="gift-verse">参考经文：${g.verse}</div>
-          <p class="gift-desc">${g.desc}</p>
+    topContainer.innerHTML = topGifts.map((g, idx) => `
+      <div class="top-gift-card ${idx === 0 ? 'rank-1' : ''}">
+        <span class="gift-badge">显著恩赐 #${idx + 1}</span>
+        <div class="gift-name-row">
+          <h3>${g.name}</h3>
+          <span class="gift-score">${g.score} / 6 分 (${g.percent}%)</span>
         </div>
-      `).join("");
-    }
+        <div class="gift-verse">参考经文：${g.verse}</div>
+        <p class="gift-desc">${g.desc}</p>
+      </div>
+    `).join("");
 
     const allContainer = document.getElementById("all-bars-container");
     allContainer.innerHTML = sorted.map(g => `
