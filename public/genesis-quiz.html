@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#203b59">
+  <title>创世记：救赎计划的起始｜30题学习测验</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "DM Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: #354653;
+      background: #f5f2eb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: #f5f2eb; }
+    button { font: inherit; }
+    .quiz-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 20px 14px;
+      animation: appear .32s ease-out both;
+    }
+    .welcome-screen {
+      align-items: center;
+      justify-content: center;
+      color: #fffaf2;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 78% 18%, rgba(220, 155, 82, .22), transparent 29%),
+        radial-gradient(ellipse at 12% 88%, rgba(113, 151, 151, .19), transparent 34%),
+        linear-gradient(138deg, #203b59, #2e526c 58%, #203e50);
+    }
+    .welcome-screen::before {
+      position: absolute;
+      content: "";
+      width: min(70vw, 570px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 38px rgba(255,255,255,.025), 0 0 0 88px rgba(255,255,255,.02);
+      top: -220px;
+      right: -210px;
+      pointer-events: none;
+    }
+    .welcome-content { width: min(100%, 520px); position: relative; z-index: 1; }
+    .welcome-mark {
+      width: 58px; height: 58px; border: 1px solid rgba(255,255,255,.28); border-radius: 50%;
+      display: grid; place-items: center; margin: 0 auto 24px; color: #e7b77c;
+    }
+    .welcome-mark svg { width: 27px; height: 27px; }
+    .welcome-eyebrow { color: #e8bd89; font-size: .73rem; letter-spacing: .2em; font-weight: 700; }
+    .welcome-title {
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-size: clamp(2rem, 7vw, 3rem);
+      line-height: 1.34; font-weight: 600; letter-spacing: .04em; margin: 13px 0 8px;
+    }
+    .welcome-subtitle { margin: 0; color: rgba(255,250,242,.78); font-size: .95rem; }
+    .welcome-details {
+      width: fit-content; max-width: 100%;
+      margin: 32px auto 24px; padding: 17px 20px; border-radius: 18px;
+      background: rgba(255,255,255,.095); border: 1px solid rgba(255,255,255,.14);
+      text-align: left; line-height: 1.9; color: rgba(255,250,242,.91); font-size: .88rem;
+    }
+    .welcome-details strong { display: block; color: #fff; font-size: .98rem; margin-bottom: 7px; }
+    .detail-row { display: flex; gap: 10px; align-items: baseline; }
+    .detail-dot { color: #e8bd89; font-size: .85rem; }
+    .welcome-note { font-size: .8rem; color: rgba(255,250,242,.68); margin: 0 0 25px; }
+    .primary-button, .next-button {
+      border: 0; background: #d9813e; color: #fff; border-radius: 999px; padding: 13px 25px;
+      min-height: 48px; font-weight: 700; cursor: pointer; box-shadow: 0 7px 17px rgba(15,30,44,.2);
+      transition: transform .18s, background-color .18s, opacity .18s;
+    }
+    .primary-button:hover, .next-button:hover { background: #c86d31; transform: translateY(-1px); }
+    .primary-button:active, .next-button:active { transform: scale(.98); }
+    .primary-button:focus-visible, .next-button:focus-visible, .option-button:focus-visible,
+    .piece-button:focus-visible, .cloze-button:focus-visible, .restart-button:focus-visible {
+      outline: 3px solid #e7a968; outline-offset: 3px;
+    }
+    .primary-button:disabled, .next-button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .welcome-screen .primary-button { min-width: 210px; }
+    .quiz-footer { margin-top: auto; padding-top: 16px; text-align: center; color: #85837e; font-size: .68rem; }
+    .welcome-screen .quiz-footer { color: rgba(255,255,255,.48); }
+    .game-screen { width: min(100%, 760px); margin: 0 auto; }
+    .game-topline { display: flex; align-items: center; justify-content: space-between; margin: 2px 2px 13px; }
+    .brand-label { color: #28445e; font-size: .88rem; font-weight: 700; letter-spacing: .04em; }
+    .restart-button {
+      border: 1px solid #dfd8cd; background: rgba(255,255,255,.58); color: #59616a;
+      border-radius: 999px; padding: 7px 13px; cursor: pointer; font-size: .76rem; font-weight: 600;
+    }
+    .restart-button:hover { background: #fff; color: #213d59; }
+    .hud {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+      padding: 11px 15px; border-radius: 16px; background: #fff;
+      box-shadow: 0 4px 14px rgba(45,53,61,.055); color: #314c65; font-size: .82rem; font-weight: 700;
+    }
+    .hud-score { text-align: right; color: #c66e30; }
+    .progress-track { height: 5px; background: #e7e0d5; border-radius: 10px; overflow: hidden; margin: 13px 4px 18px; }
+    .progress-fill { height: 100%; border-radius: inherit; background: #d98241; transition: width .3s ease; }
+    .question-card {
+      background: #fff; border: 1px solid #ebe5db; border-radius: 18px; padding: clamp(18px, 4vw, 28px);
+      box-shadow: 0 9px 26px rgba(47,54,61,.06); min-height: 350px;
+    }
+    .question-tag {
+      display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 11px;
+      color: #697785; background: #f0f1ef; font-size: .72rem; font-weight: 700; margin-bottom: 16px;
+    }
+    .question-text {
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-size: clamp(1.08rem, 3.6vw, 1.32rem); font-weight: 600;
+      line-height: 1.75; color: #2c4358; margin: 0 0 20px;
+    }
+    .options-list { display: flex; flex-direction: column; gap: 9px; }
+    .option-button {
+      display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left;
+      background: #fff; color: #454d53; border: 1px solid #e2e3df; border-radius: 12px;
+      padding: 12px 14px; cursor: pointer; line-height: 1.55; font-size: .9rem;
+      transition: border-color .16s, background-color .16s, transform .16s;
+    }
+    .option-button:hover:not(:disabled) { border-color: #91a0a9; background: #f8faf9; transform: translateX(2px); }
+    .option-index {
+      flex: 0 0 23px; width: 23px; height: 23px; display: grid; place-items: center;
+      border-radius: 50%; background: #f0f1ef; color: #687987; font-size: .72rem; font-weight: 700;
+    }
+    .option-button.selected { border-color: #314e69; background: #edf3f6; color: #28445e; }
+    .option-button.correct { border-color: #519c72; background: #e8f5ec; color: #245a38; }
+    .option-button.wrong { border-color: #c86455; background: #fbedea; color: #783c33; }
+    .puzzle-target {
+      min-height: 86px; padding: 11px; border: 2px dashed #c7c9c4; border-radius: 13px;
+      background: #f8f8f5; display: flex; align-content: flex-start; flex-wrap: wrap; gap: 8px;
+    }
+    .puzzle-target-label { color: #8a8d89; width: 100%; font-size: .75rem; }
+    .piece-button {
+      border: 0; border-radius: 999px; background: #314e69; color: #fff; padding: 8px 13px;
+      cursor: pointer; font-size: .83rem; line-height: 1.4;
+    }
+    .piece-button:hover:not(:disabled) { background: #243f58; }
+    .piece-button.used { opacity: .32; cursor: default; }
+    .puzzle-source { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 13px; border-top: 1px solid #eeece7; }
+    .puzzle-source-hint { flex-basis: 100%; color: #838983; font-size: .75rem; margin-bottom: 2px; }
+    .puzzle-selection { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .cloze-inline-gap {
+      display: inline-block; min-width: 3.2em; padding: 0 5px; margin: 0 2px;
+      text-align: center; color: #bd6542; border-bottom: 2px solid #314e69;
+      font-weight: 700; vertical-align: baseline;
+    }
+    .cloze-options { display: flex; flex-wrap: wrap; gap: 9px; }
+    .cloze-button {
+      border: 1.5px solid #536b7d; background: #fff; color: #34516a;
+      padding: 8px 15px; border-radius: 999px; cursor: pointer; font-weight: 600;
+    }
+    .cloze-button.selected { background: #314e69; color: #fff; }
+    .cloze-button.correct { border-color: #519c72; background: #e8f5ec; color: #245a38; }
+    .cloze-button.wrong { border-color: #c86455; background: #fbedea; color: #783c33; }
+    .feedback {
+      margin-top: 19px; padding: 13px 15px; border-radius: 12px; border-left: 4px solid #a9aaa5;
+      background: #f5f5f2; color: #47515a; line-height: 1.65; font-size: .87rem;
+    }
+    .feedback.correct { border-left-color: #519c72; background: #eef8f0; }
+    .feedback.wrong { border-left-color: #c86455; background: #fcf0ed; }
+    .feedback-heading { font-weight: 700; color: #2f5840; margin-bottom: 4px; }
+    .feedback.wrong .feedback-heading { color: #873e34; }
+    .feedback p { margin: 0; }
+    .action-area { display: flex; justify-content: center; margin: 17px 0 6px; }
+    .action-area .primary-button, .action-area .next-button { width: min(100%, 280px); }
+    .final-screen { align-items: center; justify-content: center; text-align: center; }
+    .final-card {
+      width: min(100%, 500px); padding: clamp(25px, 6vw, 42px); background: #fff;
+      border: 1px solid #e9e2d7; border-radius: 22px; box-shadow: 0 14px 38px rgba(44,54,64,.08);
+    }
+    .final-kicker { color: #c2783c; font-weight: 700; letter-spacing: .14em; font-size: .75rem; }
+    .final-title {
+      color: #2c4358; font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-size: clamp(1.7rem, 6vw, 2.25rem); margin: 10px 0 5px;
+    }
+    .final-subtitle { color: #79817f; margin: 0; }
+    .final-score { font-size: clamp(3.2rem, 12vw, 5rem); font-weight: 700; color: #c87435; line-height: 1.1; margin: 20px 0 4px; letter-spacing: -.05em; }
+    .final-out-of { color: #89908e; font-size: .9rem; }
+    .final-rank { margin: 22px 0 25px; padding: 15px; border-radius: 14px; background: #f6f3ed; color: #435566; line-height: 1.7; }
+    .final-screen .quiz-footer { width: 100%; }
+    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 600px) {
+      .quiz-screen { padding: 14px 13px 10px; }
+      .question-card { min-height: 0; }
+      .hud { padding: 10px 12px; font-size: .76rem; }
+      .welcome-screen { padding: 24px 19px 14px; }
+      .welcome-details { margin-top: 25px; }
+      .option-button { padding: 11px 12px; font-size: .86rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const questions = [
+      {
+        type: 'choice',
+        prompt: '《创世记》在整本圣经救赎启示中的定位是什么？',
+        options: ['神创造万有、并在人堕落后开始施行救赎的背景与源头', '以色列王国历史的总结', '新约教会生活的手册', '只记载古代家谱的书卷'],
+        answer: 0,
+        explanation: '《创世记》是旧约第一卷，记载神创造万有，以及人类堕落后救赎如何开始。读它要沿着创造、堕落、拣选、救赎的主线，而不是把内容看成彼此无关的故事。'
+      },
+      {
+        type: 'puzzle',
+        prompt: '按《创世记》1–11章的脉络排列四个重要事件：',
+        pieces: ['洪水（6–9章）', '创造（1–2章）', '万国（10–11章）', '堕落（3–5章）'],
+        order: [1, 3, 0, 2],
+        explanation: '前11章依次记载创造、堕落、洪水、万国，讲述全人类的起源与堕落，也为神拣选一个家族埋下伏笔。'
+      },
+      {
+        type: 'choice',
+        prompt: '《创世记》全书五十章，材料将它分成哪两个部分？',
+        options: ['1–11章是四个事件；12–50章由四个人物展开', '1–25章是列王历史；26–50章是先知书', '1–10章是律法；11–50章是诗歌', '1–20章是摩西生平；21–50章是约书亚生平'],
+        answer: 0,
+        explanation: '第一部分1–11章以创造、堕落、洪水、万国四个事件为主；第二部分12–50章聚焦亚伯拉罕、以撒、雅各、约瑟。'
+      },
+      {
+        type: 'puzzle',
+        prompt: '按《创世记》12–50章的脉络排列四个重要人物：',
+        pieces: ['雅各（27–36章）', '亚伯拉罕（12–20章）', '约瑟（37–50章）', '以撒（21–26章）'],
+        order: [1, 3, 0, 2],
+        explanation: '12-50章的焦点从全人类转向神拣选的家族，并由亚伯拉罕、以撒、雅各、约瑟四个人物逐步展开。'
+      },
+      {
+        type: 'choice',
+        prompt: '按培训材料，摩西写《创世记》时特别要向即将进入应许地的以色列人说明什么？',
+        options: ['他们的来历、神的拣选与应许', '大卫王朝的兴衰', '罗马帝国的法律制度', '圣殿敬拜的全部细节'],
+        answer: 0,
+        explanation: '材料指出，摩西写作时面对即将进入应许之地的以色列民族，要把这个民族的来历、神的拣选与应许讲清楚。'
+      },
+      {
+        type: 'cloze',
+        prompt: '《创世记》记载神六日创造，第七日就___。',
+        options: ['安息', '审判', '立约', '分散'],
+        answer: '安息',
+        explanation: '创1:1–2:3记载六日创造和第七日安息，显明神创造万有的工作。'
+      },
+      {
+        type: 'choice',
+        prompt: '根据创世记1:26，人按神的形像受造后领受什么使命？',
+        options: ['代表神管理受造界，借此彰显神的荣耀', '自行判断善恶，不必听从神', '离开世界，专心追求知识', '只为自己积累产业'],
+        answer: 0,
+        explanation: '人按神的形像受造，并受托管理海里的鱼、空中的鸟、地上的牲畜和全地。管理是代表神治理的使命，不是任意妄为的特权。'
+      },
+      {
+        type: 'cloze',
+        prompt: '材料指出，人的价值不在于成就，而在于人按神的___被造。',
+        options: ['形像', '律法', '应许', '智慧'],
+        answer: '形像',
+        explanation: '创1:26指出人按神的形像和样式被造。人的尊严根植于创造主，而不是个人成就。'
+      },
+      {
+        type: 'choice',
+        prompt: '创世记1–2章还记载了哪些创造细节？',
+        options: ['神用尘土造亚当、用肋骨造夏娃，并设立婚姻', '神用方舟保存亚当和夏娃', '亚当和夏娃在巴别塔分散各地', '神赐亚伯拉罕十二个儿子'],
+        answer: 0,
+        explanation: '创2:7、21–24记载神用尘土造亚当、取肋骨造夏娃，并设立婚姻；创1–2章也记载六日创造、安息和管理使命。'
+      },
+      {
+        type: 'choice',
+        prompt: '创世记2:9、16–17中，神对园中树木的吩咐是什么？',
+        options: ['园中各样树上的果子可以吃，惟有分别善恶树上的不可吃', '生命树和分别善恶树上的果子都不可吃', '只有分别善恶树上的果子可以吃', '园中所有树上的果子都不可吃'],
+        answer: 0,
+        explanation: '神把生命树和分别善恶树安置在园中，并吩咐人可以吃各样树上的果子，惟有分别善恶树上的不可吃。'
+      },
+      {
+        type: 'cloze',
+        prompt: '罪的核心不只是吃了果子，而是人想自己作主、自己判断___。',
+        options: ['善恶', '年代', '产业', '族谱'],
+        answer: '善恶',
+        explanation: '创2:16–17显明顺服神的话是生命的道路。悖逆的根源是人想自己作主、判断善恶，把神的话放在一边。'
+      },
+      {
+        type: 'choice',
+        prompt: '创世记3:15所记载的最初救赎应许是什么？',
+        options: ['女人的后裔要伤蛇的头', '挪亚要建造一座城', '亚伯拉罕要立刻成为君王', '约瑟要带领百姓出埃及'],
+        answer: 0,
+        explanation: '人犯罪以后，神审判罪，也赐下女人后裔要伤蛇头的应许，显示神并未放弃救赎计划。'
+      },
+      {
+        type: 'cloze',
+        prompt: '人悖逆神后，罪与___进入世界，人也与神隔离。',
+        options: ['死亡', '安息', '应许', '产业'],
+        answer: '死亡',
+        explanation: '材料把堕落的后果概括为罪与死进入世界，并带来人与神隔离；但神的计划没有因此改变。'
+      },
+      {
+        type: 'choice',
+        prompt: '洪水故事同时显明神怎样的作为？',
+        options: ['审判人类罪恶，也因挪亚蒙恩，一家得以保存', '赦免所有罪恶，并让人类继续住在伊甸园', '让巴别塔建成，并使人类语言统一', '立亚伯拉罕为王，并应许他的后裔如星'],
+        answer: 0,
+        explanation: '创6–9章既记载神对罪恶的审判，也记载挪亚在神眼前蒙恩、进入方舟，显出审判中的拯救。'
+      },
+      {
+        type: 'choice',
+        prompt: '洪水之后，彩虹在神与挪亚之约中是什么？',
+        options: ['神不再用洪水毁灭全地之约的记号', '亚伯拉罕后裔如天上众星的记号', '巴别塔建造完成的记号', '以撒出生并承受家业的记号'],
+        answer: 0,
+        explanation: '挪亚出方舟后筑坛献祭，神应许不再用洪水毁灭地，并立彩虹为约的记号。'
+      },
+      {
+        type: 'cloze',
+        prompt: '建造巴别塔的人想联合起来传扬自己的___。',
+        options: ['名', '家谱', '应许', '产业'],
+        answer: '名',
+        explanation: '创11:1–4记载人类联合建造巴别塔，想传扬自己的名；这显明人仍在悖逆神。'
+      },
+      {
+        type: 'choice',
+        prompt: '创世记10–11章怎样从列国的故事转向亚伯兰？',
+        options: ['第10章列出挪亚后裔形成的列国，第11章闪的家谱延伸到亚伯兰', '第10章记载亚伯兰出埃及，第11章记载以撒出生', '第10章记载约瑟成为宰相，第11章记载雅各改名', '第10章列出十二支派，第11章记载他们进入迦南'],
+        answer: 0,
+        explanation: '万国分散后，创10章列出挪亚后裔和列国；创11:10–32接着记载闪的家谱直到亚伯兰，为第二部分作铺垫。'
+      },
+      {
+        type: 'choice',
+        prompt: '神呼召亚伯拉罕时，先吩咐他做什么，并赐下什么应许？',
+        options: ['离开本地本族，神要使他成为大国并使他叫别人得福', '留在本地，神要使他成为埃及的法老', '立刻建造圣殿，神要赐他祭司职分', '迁往巴比伦，神要使他成为列王之首'],
+        answer: 0,
+        explanation: '创12:1–3记载神呼召亚伯兰离开本地本族，应许使他成为大国、赐福给他，并使地上的万族因他得福。'
+      },
+      {
+        type: 'choice',
+        prompt: '神拣选亚伯拉罕的最终目的是什么？',
+        options: ['借着他使地上的万族得福', '只让他一个人独自享受祝福', '使他不再需要信靠神', '建立一个与万民隔绝的民族'],
+        answer: 0,
+        explanation: '创12:2–3把拣选与使命连在一起：亚伯拉罕蒙福，也要叫别人得福，地上的万族都要因他得福。'
+      },
+      {
+        type: 'cloze',
+        prompt: '创世记12:3应许：“地上的万族都要因你得___。”',
+        options: ['平安', '得胜', '福', '产业'],
+        answer: '福',
+        explanation: '亚伯拉罕之约的祝福不止于他个人，而是指向地上的万族。'
+      },
+      {
+        type: 'choice',
+        prompt: '创世记15章中，神用什么景象应许亚伯兰的后裔众多？',
+        options: ['天上的众星', '海里的鱼群', '巴别塔上的砖', '埃及地的城邑'],
+        answer: 0,
+        explanation: '神与亚伯兰立约，应许他的后裔如天上的众星；亚伯兰信耶和华，神就以此为他的义。'
+      },
+      {
+        type: 'choice',
+        prompt: '保罗引用创世记15:6，主要说明什么？',
+        options: ['因信称义不是新约才有，而是亚伯拉罕已经显明的真理', '人可以靠行为赚取救恩', '神的应许只与以色列一人有关', '律法早于亚伯拉罕之约'],
+        answer: 0,
+        explanation: '材料指出，罗马书4章和加拉太书3章反复引用创15:6，说明亚伯拉罕因信被称为义，救恩出于神，人以信心回应。'
+      },
+      {
+        type: 'choice',
+        prompt: '创世记17章中，神与亚伯兰立约时有哪些重要变化？',
+        options: ['立割礼之约，改名亚伯拉罕，并应许撒拉生子', '赐下彩虹之约，把亚伯拉罕改名为挪亚', '赐下西奈律法，并把撒拉改名为利百加', '立大卫之约，并应许撒拉成为埃及王后'],
+        answer: 0,
+        explanation: '创17章记载神与亚伯兰立割礼之约，改名亚伯拉罕，并应许撒拉要生子。'
+      },
+      {
+        type: 'cloze',
+        prompt: '材料概括神的拣选：从亚伯拉罕一个人，到一个家族，最后成为一个___。',
+        options: ['民族', '王朝', '城邦', '祭司团'],
+        answer: '民族',
+        explanation: '神的拣选由亚伯拉罕一个人，发展到以撒、雅各、约瑟的家族，最后形成一个民族。'
+      },
+      {
+        type: 'choice',
+        prompt: '创世记22章亚伯拉罕献以撒的故事，怎样显明神的预备？',
+        options: ['亚伯拉罕顺服，神预备公羊代替以撒', '以撒被献上后，神立刻让他成为埃及宰相', '亚伯拉罕拒绝顺服，神改立以实玛利为应许之子', '神吩咐以撒离开迦南，独自前往巴别'],
+        answer: 0,
+        explanation: '神试验亚伯拉罕，他顺服带以撒前往；最后神预备公羊作替代，显明应许由神保守。'
+      },
+      {
+        type: 'cloze',
+        prompt: '以撒是应许之子，神与亚伯拉罕所立的约在他身上得以___。',
+        options: ['延续', '废除', '隐藏', '转移给法老'],
+        answer: '延续',
+        explanation: '以撒（21–26章）是应许之子，亚伯拉罕之约在他身上延续。'
+      },
+      {
+        type: 'choice',
+        prompt: '雅各在雅博渡口经历神的对付后，发生了什么？',
+        options: ['名字改为以色列，后来成为十二支派的祖先', '名字改为亚伯拉罕，成为挪亚的儿子', '回到伊甸园，重新成为亚当的管家', '被立为埃及宰相，带领约瑟的兄弟'],
+        answer: 0,
+        explanation: '雅各从“抓”开始，在生命中被神对付，在雅博渡口经历摔跤，名字改为以色列，成为十二支派的祖先。'
+      },
+      {
+        type: 'cloze',
+        prompt: '约瑟被卖到埃及，却因神的同在成为拯救家族与万民的___。',
+        options: ['器皿', '祭司', '君王', '先知'],
+        answer: '器皿',
+        explanation: '约瑟（37–50章）虽然被哥哥们卖到埃及，神却与他同在，使他成为保存家族与许多人的器皿。'
+      },
+      {
+        type: 'choice',
+        prompt: '创世记50:20怎样总结约瑟经历中的神的作为？',
+        options: ['人有害人的意思，神却使事情转为好处，保全许多人的性命', '约瑟靠自己避免了所有苦难，神没有参与', '神只拯救约瑟个人，与家族无关', '人的计划能够完全掌握历史'],
+        answer: 0,
+        explanation: '约瑟说：“你们的意思是要害我，但神的意思原是好的，要保全许多人的性命。”'
+      },
+      {
+        type: 'cloze',
+        prompt: '材料提醒，阅读《创世记》最终要看见那位从起初就预备救恩的___。',
+        options: ['基督', '法老', '巴别王', '祭司'],
+        answer: '基督',
+        explanation: '材料指出，应许之子、祝福万民的那一位、被献上的以撒，以及在埃及拯救家族的约瑟，都指向基督。'
+      }
+    ];
+
+    const TYPE_LABELS = { choice: '单选题', puzzle: '顺序拼图', cloze: '关键填空' };
+    const OPTION_MARKS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const TOTAL_POINTS = questions.length * 10;
+    const app = document.getElementById('app');
+    let screen = 'welcome';
+    let questionIndex = 0;
+    let score = 0;
+    let choiceAnswer = null;
+    let clozeAnswer = null;
+    let puzzleAnswer = [];
+    let submitted = false;
+    let isCorrect = false;
+
+    function shuffleOptions() {
+      questions.forEach((question) => {
+        if (question.type === 'choice') {
+          const correctText = question.options[question.answer];
+          for (let i = question.options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [question.options[i], question.options[j]] = [question.options[j], question.options[i]];
+          }
+          question.answer = question.options.indexOf(correctText);
+        } else if (question.type === 'cloze') {
+          for (let i = question.options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [question.options[i], question.options[j]] = [question.options[j], question.options[i]];
+          }
+        }
+      });
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function resetQuestion() {
+      choiceAnswer = null;
+      clozeAnswer = null;
+      puzzleAnswer = [];
+      submitted = false;
+      isCorrect = false;
+    }
+
+    function startQuiz() {
+      shuffleOptions();
+      questionIndex = 0;
+      score = 0;
+      resetQuestion();
+      screen = 'game';
+      render();
+    }
+
+    function restartQuiz() { startQuiz(); }
+
+    function canSubmit(question) {
+      if (question.type === 'choice') return choiceAnswer !== null;
+      if (question.type === 'cloze') return clozeAnswer !== null;
+      return puzzleAnswer.length === question.order.length;
+    }
+
+    function checkAnswer() {
+      if (submitted) return;
+      const question = questions[questionIndex];
+      if (!canSubmit(question)) return;
+      if (question.type === 'choice') isCorrect = choiceAnswer === question.answer;
+      else if (question.type === 'cloze') isCorrect = clozeAnswer === question.answer;
+      else isCorrect = puzzleAnswer.every((piece, index) => piece === question.order[index]);
+      submitted = true;
+      if (isCorrect) score += 10;
+      render();
+    }
+
+    function nextQuestion() {
+      if (questionIndex + 1 >= questions.length) {
+        screen = 'final';
+      } else {
+        questionIndex += 1;
+        resetQuestion();
+      }
+      render();
+    }
+
+    function rankMessage() {
+      const ratio = score / TOTAL_POINTS;
+      if (ratio >= .9) return '你对创世记的脉络掌握扎实。愿这卷书所启示的应许，使你更深仰望基督。';
+      if (ratio >= .7) return '你已掌握许多关键线索。可以回顾错题的解析，再次思想神的救赎故事。';
+      if (ratio >= .5) return '学习仍在继续。重读创世记的结构与关键经文，让细节回到整幅图画中。';
+      return '每一次回到经文，都是新的开始。愿你继续认识创世记中的创造主与救赎主。';
+    }
+
+    function renderWelcome() {
+      return `
+        <main class="quiz-screen welcome-screen">
+          <div class="welcome-content">
+            <div class="welcome-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 7v14"></path><path d="M3 18V5a1 1 0 0 1 1-1h4a4 4 0 0 1 4 4 4 4 0 0 1 4-4h4a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"></path>
+              </svg>
+            </div>
+            <div class="welcome-eyebrow">圣经纵览 · 创世记</div>
+            <h1 class="welcome-title">创世记：<br>救赎计划的起始</h1>
+            <p class="welcome-subtitle">从创造、堕落到基督，重看起初的应许</p>
+            <section class="welcome-details" aria-label="测试说明">
+              <strong>30 题连续测试 · 即时解析</strong>
+              <div class="detail-row"><span class="detail-dot" aria-hidden="true">—</span><span>单选题：辨认创世记的核心信息</span></div>
+              <div class="detail-row"><span class="detail-dot" aria-hidden="true">—</span><span>顺序拼图：梳理重要事件和人物</span></div>
+              <div class="detail-row"><span class="detail-dot" aria-hidden="true">—</span><span>关键填空：完成经文与要点</span></div>
+            </section>
+            <p class="welcome-note">答对一题得 10 分 · 满分 ${TOTAL_POINTS} 分</p>
+            <button class="primary-button" data-action="start">开始测试</button>
+          </div>
+          <footer class="quiz-footer">© 2026-2027 杨长老圣经训练系列</footer>
+        </main>`;
+    }
+
+    function renderFinal() {
+      return `
+        <main class="quiz-screen final-screen">
+          <section class="final-card" aria-labelledby="final-title">
+            <div class="final-kicker">创世记 · 学习完成</div>
+            <h1 class="final-title" id="final-title">测试结束</h1>
+            <p class="final-subtitle">你的最终成绩</p>
+            <div class="final-score">${score}</div>
+            <div class="final-out-of">满分 ${TOTAL_POINTS} 分</div>
+            <div class="final-rank">${rankMessage()}</div>
+            <button class="primary-button" data-action="restart">↻　重新开始</button>
+          </section>
+          <footer class="quiz-footer">© 2026-2027 杨长老圣经训练系列</footer>
+        </main>`;
+    }
+
+    function renderChoice(question) {
+      return `<div class="options-list" role="group" aria-label="选择一个答案">
+        ${question.options.map((option, index) => {
+          let stateClass = choiceAnswer === index ? ' selected' : '';
+          if (submitted && index === question.answer) stateClass = ' correct';
+          else if (submitted && choiceAnswer === index) stateClass = ' wrong';
+          return `<button type="button" class="option-button${stateClass}" data-action="choice" data-index="${index}" ${submitted ? 'disabled' : ''} aria-pressed="${choiceAnswer === index}">
+            <span class="option-index" aria-hidden="true">${OPTION_MARKS[index] || index + 1}</span>
+            <span>${escapeHTML(option)}</span>
+          </button>`;
+        }).join('')}
+      </div>`;
+    }
+
+    function renderPuzzle(question) {
+      const target = puzzleAnswer.length
+        ? puzzleAnswer.map((pieceIndex, orderIndex) =>
+            `<button type="button" class="piece-button" data-action="remove-piece" data-index="${pieceIndex}" ${submitted ? 'disabled' : ''} aria-label="移除第 ${orderIndex + 1} 项：${escapeHTML(question.pieces[pieceIndex])}">
+              <span>${orderIndex + 1}. </span>${escapeHTML(question.pieces[pieceIndex])}
+            </button>`).join('')
+        : '<span class="puzzle-target-label">依次点选下方词块，排列答案</span>';
+      const correction = submitted && !isCorrect
+        ? `<div class="puzzle-selection"><span class="puzzle-source-hint">正确顺序</span>
+            ${question.order.map((pieceIndex, index) => `<span class="piece-button">${index + 1}. ${escapeHTML(question.pieces[pieceIndex])}</span>`).join('')}
+          </div>`
+        : '';
+      return `<div>
+        <div class="puzzle-target" aria-label="已排列的内容">${target}</div>
+        <div class="puzzle-source" role="group" aria-label="可选词块">
+          <span class="puzzle-source-hint">点选词块加入排列；再次点选已放入的词块可移除</span>
+          ${question.pieces.map((piece, index) => {
+            const used = puzzleAnswer.includes(index);
+            return `<button type="button" class="piece-button${used ? ' used' : ''}" data-action="piece" data-index="${index}" ${submitted || used ? 'disabled' : ''} aria-pressed="${used}">${escapeHTML(piece)}</button>`;
+          }).join('')}
+        </div>${correction}
+      </div>`;
+    }
+
+    function renderCloze(question) {
+      return `<div>
+        <div class="cloze-options" role="group" aria-label="选择填空词语">
+          ${question.options.map((option) => {
+            let stateClass = clozeAnswer === option ? ' selected' : '';
+            if (submitted && option === question.answer) stateClass = ' selected correct';
+            else if (submitted && clozeAnswer === option) stateClass = ' wrong';
+            return `<button type="button" class="cloze-button${stateClass}" data-action="cloze" data-value="${escapeHTML(option)}" ${submitted ? 'disabled' : ''} aria-pressed="${clozeAnswer === option}">${escapeHTML(option)}</button>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    function renderGame() {
+      const question = questions[questionIndex];
+      const progress = ((questionIndex + 1) / questions.length) * 100;
+      const promptParts = question.type === 'cloze' ? question.prompt.split('___') : null;
+      const questionTitle = promptParts
+        ? `${escapeHTML(promptParts[0])}<span class="cloze-inline-gap" aria-label="${escapeHTML(clozeAnswer ?? '待填写')}">${clozeAnswer === null ? '　' : escapeHTML(clozeAnswer)}</span>${escapeHTML(promptParts.slice(1).join(''))}`
+        : escapeHTML(question.prompt);
+      let interaction = '';
+      if (question.type === 'choice') interaction = renderChoice(question);
+      if (question.type === 'puzzle') interaction = renderPuzzle(question);
+      if (question.type === 'cloze') interaction = renderCloze(question);
+      const feedback = submitted
+        ? `<div class="feedback ${isCorrect ? 'correct' : 'wrong'}" role="status" aria-live="polite">
+            <div class="feedback-heading">${isCorrect ? '回答正确 · +10 分' : '再认识一次'}</div>
+            <p>${escapeHTML(question.explanation)}</p>
+          </div>`
+        : '';
+      const button = submitted
+        ? `<button class="next-button" data-action="next">${questionIndex + 1 === questions.length ? '查看成绩' : '下一题'}</button>`
+        : `<button class="primary-button" data-action="submit" ${canSubmit(question) ? '' : 'disabled'}>提交答案</button>`;
+      return `
+        <main class="quiz-screen game-screen">
+          <div class="game-topline">
+            <div class="brand-label">创世记：救赎计划的起始</div>
+            <button class="restart-button" data-action="restart">↻　重新开始</button>
+          </div>
+          <section class="hud" aria-label="测验进度">
+            <span>创世记</span><span>${questionIndex + 1} / ${questions.length}</span><span class="hud-score">${score} 分</span>
+          </section>
+          <div class="progress-track" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="${questions.length}" aria-valuenow="${questionIndex + 1}">
+            <div class="progress-fill" style="width:${progress}%"></div>
+          </div>
+          <section class="question-card" aria-labelledby="question-prompt">
+            <div class="question-tag">${TYPE_LABELS[question.type]}</div>
+            <h1 class="question-text" id="question-prompt">${questionTitle}</h1>
+            ${interaction}${feedback}
+          </section>
+          <div class="action-area">${button}</div>
+          <footer class="quiz-footer">© 2026-2027 杨长老圣经训练系列</footer>
+        </main>`;
+    }
+
+    function render() {
+      if (screen === 'welcome') app.innerHTML = renderWelcome();
+      else if (screen === 'final') app.innerHTML = renderFinal();
+      else app.innerHTML = renderGame();
+    }
+
+    app.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const action = button.dataset.action;
+      const index = Number(button.dataset.index);
+      if (action === 'start' || action === 'restart') restartQuiz();
+      else if (action === 'choice' && !submitted) choiceAnswer = index;
+      else if (action === 'cloze' && !submitted) clozeAnswer = button.dataset.value;
+      else if (action === 'piece' && !submitted && !puzzleAnswer.includes(index)) puzzleAnswer.push(index);
+      else if (action === 'remove-piece' && !submitted) puzzleAnswer = puzzleAnswer.filter((piece) => piece !== index);
+      else if (action === 'submit') checkAnswer();
+      else if (action === 'next') nextQuestion();
+      else return;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

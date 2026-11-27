@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>基督信仰的根基：圣经介绍 · 20题测试</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #c0392b; /* 深红代表基督的血/警告 */
+            --success: #27ae60;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #333;
+        }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Screens --- */
+        .screen {
+            display: none;
+            flex-direction: column;
+            height: 100dvh;
+            padding: 12px 16px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 20px; /* 基础内边距，移动端由flex控制 */
+        }
+        .screen.active { display: flex; }
+
+        /* --- UI Components --- */
+        h1, h2 { text-align: center; margin: 0.5em 0; color: var(--primary); }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            transition: all 0.2s;
+            display: block;
+            width: 80%;
+            max-width: 260px;
+            margin: 12px auto;
+            text-align: center;
+        }
+        .btn:active { transform: scale(0.96); box-shadow: 0 2px 3px rgba(0,0,0,0.1); }
+        .btn-next { background: #e67e22; display: none; } 
+
+        /* --- HUD --- */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 0.85rem;
+            z-index: 10;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        /* --- Question Card --- */
+        .q-card {
+            background: var(--card);
+            padding: 14px;
+            border-radius: 12px;
+            margin-top: 10px;
+	    margin-bottom: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            min-height: 0; /* flex限制溢出关键 */
+        }
+        .q-tag {
+            align-self: flex-start;
+            background: #ecf0f1;
+            color: #7f8c8d;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+        .q-text { 
+            font-size: 1rem; 
+            font-weight: 600; 
+            margin-bottom: 16px; 
+            line-height: 1.5; 
+            color: #2c3e50;
+        }
+
+        /* --- 选项区 --- */
+        .options-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+        .opt-btn {
+            background: white;
+            border: 1px solid #dfe6e9;
+            padding: 12px 14px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            color: #444;
+        }
+        .opt-btn.selected { border-color: var(--primary); background: #ebf5fb; color: var(--primary); font-weight: 500; }
+        .opt-btn.correct { border-color: var(--success); background: #d5f5e3; color: #145a32; }
+        .opt-btn.wrong { border-color: var(--accent); background: #fadbd8; color: #7b241c; }
+
+        /* 拼图样式 */
+        .puzzle-area {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 12px;
+            min-height: 70px;
+            border: 2px dashed #bdc3c7;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .puzzle-piece {
+            background: var(--primary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: 0.1s;
+        }
+        .puzzle-source { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee; }
+        .puzzle-piece.used { opacity: 0.4; transform: scale(0.92); pointer-events: none; }
+
+        /* 填空样式 */
+        .cloze-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            background: #fef9e6;
+            padding: 14px;
+            border-radius: 14px;
+            border-left: 5px solid var(--accent);
+            margin-bottom: 18px;
+        }
+        .cloze-gap {
+            display: inline-block;
+            min-width: 60px;
+            border-bottom: 3px solid var(--primary);
+            color: var(--accent);
+            font-weight: bold;
+            text-align: center;
+            padding: 0 6px;
+            cursor: pointer;
+            background: #fff4e0;
+            margin: 0 4px;
+        }
+        .cloze-options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; justify-content: center; }
+        .cloze-btn {
+            background: white;
+            border: 1.5px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .cloze-btn.active { background: var(--primary); color: white; }
+
+        /* Feedback */
+        .feedback {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 12px;
+            background: #f8f9fa;
+            border-left: 4px solid #ccc;
+            display: none;
+            font-size: 0.85rem;
+        }
+        .feedback.show { display: block; animation: slideUp 0.2s; }
+        .feedback.correct { border-color: var(--success); background: #eafaf1; }
+        .feedback.wrong { border-color: var(--accent); background: #fdedec; }
+
+        /* 按钮区域容器 - 固定在底部区域但不绝对定位 */
+        .button-container {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0 12px 0;
+            padding: 0 8px;
+        }
+        
+        /* 底部版权 - 不再绝对定位，采用相对流式布局 */
+        .footer {
+            text-align: center;
+            font-size: 0.65rem;
+            color: #555555;
+            padding: 10px 0 8px 0;
+            flex-shrink: 0;
+            background: transparent;
+            position: relative;
+            width: 100%;
+        }
+
+        @keyframes slideUp { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        /* 欢迎界面特殊背景柔化 */
+        #screen-welcome { 
+            justify-content: center; 
+            align-items: center; 
+            background: linear-gradient(135deg, #1e3c72, #2a5298); 
+            color: white; 
+            text-align: center;
+        }
+        #screen-welcome .footer {
+            color: rgba(255,255,255,0.5);
+        }
+        
+        /* 滚动条隐藏美观 */
+        .q-card::-webkit-scrollbar {
+            width: 3px;
+        }
+        @media (max-width: 600px) {
+            .btn { width: 90%; padding: 10px 16px; }
+            .q-card { padding: 14px; }
+            .hud { padding: 8px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SCREEN 1: WELCOME -->
+<div id="screen-welcome" class="screen active">
+    <div style="font-size: 3rem; margin-bottom:8px;">📖</div>
+    <h1 style="color:white; margin:0;">基督信仰的根基<br>圣经介绍</h1>
+    <p style="opacity:0.9; font-size:0.85rem;">20题连续测试 · 即时解析</p>
+    <div style="background: rgba(255,255,255,0.15); padding: 16px; border-radius: 20px; margin: 25px 0; text-align: left; font-size: 0.85rem; line-height: 1.8;">
+        <p><b>共 20 题，一次完成</b></p>
+        <p>📖 单选题：选择正确答案</p>
+        <p>🧩 经文拼图：按顺序点击词块</p>
+        <p>✍️ 关键填空：选择合适词语</p>
+        <p style="margin-top:8px;opacity:.9;">每题答对得 10 分，提交后查看解析。</p>
+    </div>
+    <button class="btn" onclick="game.start()" style="background: #e67e22; width: 200px;">开始测试</button>
+    <div class="footer">© 2026-2027 杨长老圣经训练系列</div>
+</div>
+
+<!-- SCREEN 2: GAMEPLAY -->
+<div id="screen-game" class="screen">
+    <div class="hud">
+        <span id="hud-level">圣经介绍</span>
+        <span id="hud-progress">1 / 20</span>
+        <span id="hud-score">0 分</span>
+    </div>
+
+    <div class="q-card">
+        <div class="q-tag" id="q-type-tag">题型</div>
+        <div class="q-text" id="q-text">题目加载中...</div>
+        
+        <!-- Interaction Area -->
+        <div id="interaction-area"></div>
+
+        <!-- Feedback -->
+        <div id="feedback-box" class="feedback">
+            <b id="fb-title"></b>
+            <p id="fb-msg" style="margin: 5px 0 0 0;"></p>
+        </div>
+    </div>
+
+    <!-- 按钮及版权区域，确保可见 -->
+    <div class="button-container">
+        <button id="btn-check" class="btn" onclick="game.checkAnswer()">提交答案</button>
+        <button id="btn-next" class="btn btn-next" onclick="game.nextQuestion()">下一题</button>
+    </div>
+    <div class="footer">© 2026-2027 杨长老圣经训练系列 | 版权所有</div>
+</div>
+
+<!-- SCREEN 4: FINAL -->
+<div id="screen-final" class="screen" style="justify-content: center; text-align: center; background: #fff;">
+    <h1 style="margin-top: 30px;">🏆 挑战结束</h1>
+    <p>你的最终成绩</p>
+    <div style="font-size: 3.2rem; color: var(--accent); font-weight: bold;" id="final-score">0</div>
+    <div id="final-rank" style="background: #f4f6f7; padding: 16px; margin: 20px; border-radius: 20px; color: #34495e;"></div>
+    
+    <button class="btn" onclick="location.reload()">重新开始</button>
+    <div class="footer">© 2026-2027 杨长老圣经训练系列 | 版权所有</div>
+</div>
+
+<script>
+const QUESTIONS = [
+    { type: "choice", q: "关于圣经的组成，以下哪项符合培训材料？", options: ["A. 66卷书，由40余位作者跨越约1500年写成，使用三种语言", "B. 39卷书，由12位作者在约40年内写成", "C. 27卷书，由使徒在一种语言中写成", "D. 66卷书，由一位作者在同一时期写成"], ans: 0, exp: "圣经共66卷，40余位作者，跨越约1500年，以希伯来文、亚兰文、希腊文写成。" },
+    { type: "choice", q: "根据提摩太后书 3:16-17，圣经于哪些方面都是有益的？", options: ["A. 教训、督责、使人归正、教导人学义", "B. 祷告、禁食、奉献、传道", "C. 创造、审判、立约、建国", "D. 讲道、治理、医治、行神迹"], ans: 0, exp: "提后3:16-17指出，圣经于教训、督责、使人归正、教导人学义都是有益的，并预备属神的人行各样善事。" },
+    { type: "puzzle", q: "还原律法的作用与限制：", parts: ["却不能除去罪", "律法", "只是显明罪"], order: [1, 2, 0], exp: "旧约律法能显明罪，却不能除去罪。" },
+    { type: "choice", q: "彼得后书 1:20-21 怎样说明圣经预言的来源？", options: ["A. 出于先知个人的思想", "B. 由教会领袖共同编写", "C. 人被圣灵感动，说出从神而来的话", "D. 根据各民族的古老传说"], ans: 2, exp: "彼后1:21说，预言不是出于人意，乃是人被圣灵感动，说出神的话来。" },
+    { type: "cloze", text: "旧约的中心思想是___。", options: ["律法与王权", "应许与预备", "成就与差遣", "创造与审判"], ans: "应许与预备", exp: "培训材料概括：旧约的中心思想是应许与预备；旧约中的应许、献祭和君王都指向基督。" },
+    { type: "puzzle", q: "还原旧约献祭所指向的盼望：", parts: ["只是指向", "旧约律法中的献祭", "将来更美的祭", "不能真正地除去罪"], order: [1, 3, 0, 2], exp: "旧约律法中的献祭不能真正地除去罪，只是指向将来更美的祭。" },
+    { type: "choice", q: "约翰福音 5:39 指出，圣经最终为谁作见证？", options: ["A. 摩西", "B. 大卫", "C. 使徒保罗", "D. 耶稣基督"], ans: 3, exp: "约5:39说，给耶稣作见证的就是这经；查考圣经的目的，是到基督那里得生命。" },
+    { type: "puzzle", q: "还原神拣选亚伯拉罕的祝福目的：", parts: ["得福", "神拣选亚伯拉罕", "最终是要使万族", "因着他的后裔"], order: [1, 2, 3, 0], exp: "神应许亚伯拉罕，最终要使万族因着他的后裔得福（创12:3）。" },
+    { type: "choice", q: "培训材料用哪条脉络概括圣经整体连贯的叙事？", options: ["A. 律法—国度—被掳—归回", "B. 创造—堕落—救赎—成全", "C. 先知—祭司—君王—使徒", "D. 罪恶—审判—律法—献祭"], ans: 1, exp: "圣经整体呈现一个连贯的叙事：创造、堕落、救赎、成全。" },
+    { type: "cloze", text: "新约的中心思想是___。", options: ["等待与预备", "律法与献祭", "成就与差遣", "创造与堕落"], ans: "成就与差遣", exp: "新约呈现救恩在基督里的成就，并差遣门徒使万民作主的门徒。" },
+    { type: "puzzle", q: "还原神与大卫之约所指向的盼望：", parts: ["永恒的国度", "大卫之约", "最终指向", "神将来"], order: [1, 2, 3, 0], exp: "大卫之约最终不是落实在地上的国度，而是指向神将来永恒的国度。" },
+    { type: "choice", q: "培训材料所说的“有机默示”最恰当的理解是什么？", options: ["A. 作者只是机械地抄写，没有使用自己的表达", "B. 作者凭自己的想法写作，圣灵后来才赋予意义", "C. 神借着真实的人类作者及其考察、逻辑与情感写成圣经，并由圣灵保守其传达神的话", "D. 圣经各卷由后来的教会重新创作"], ans: 2, exp: "有机默示不是把作者当作机械写作者；作者会考察、编排并使用自己的表达，圣灵保守圣经成为神的话。" },
+    { type: "puzzle", q: "还原使徒行传所记载的福音扩展：", parts: ["一直传到地极", "使徒行传记载", "福音从耶路撒冷", "经过犹太全地和撒玛利亚"], order: [1, 2, 3, 0], exp: "使徒行传呈现福音从耶路撒冷、犹太全地、撒玛利亚，一直传到地极。" },
+    { type: "choice", q: "新约正典被初代教会辨认和接纳时，培训材料提到哪三项标准？", options: ["A. 年代、语言、篇幅", "B. 使徒性、正统性、普遍性", "C. 神迹、预言、历史性", "D. 旧约引用、作者名望、教会传统"], ans: 1, exp: "新约27卷是按使徒性、正统性、普遍性三条标准被认出并接纳；正典不是教会创造的。" },
+    { type: "cloze", text: "新约正典不是教会创造的；教会是把神已经赐下的书卷___并接纳。", options: ["重新编写", "认出", "赋予权威", "翻译成一种语言"], ans: "认出", exp: "正典不是教会创造的，而是教会认出神已经赐下的书卷，并按其权威顺服。" },
+    { type: "puzzle", q: "还原书信怎样应用福音：", parts: ["解释并应用", "书信将耶稣的死与复活", "到具体教会的处境中", "成为塑造群体生活的力量"], order: [1, 0, 2, 3], exp: "书信解释并应用耶稣的死与复活到具体教会的处境中；福音不是抽象教义，而是塑造群体生活的力量。" },
+    { type: "choice", q: "旧约与新约各有多少卷书？", options: ["A. 旧约39卷，新约27卷", "B. 旧约27卷，新约39卷", "C. 旧约40卷，新约26卷", "D. 旧约36卷，新约30卷"], ans: 0, exp: "圣经由旧约39卷和新约27卷组成，共66卷。" },
+    { type: "cloze", text: "培训材料把次经描述为有争议的___；伪经则从来不在正典候选名单里。", options: ["新约书卷", "第二类书", "译本", "历史记录"], ans: "第二类书", exp: "次经是有争议的“第二类书”；伪经从来不在正典候选名单里。两者不可混为一谈。" },
+    { type: "cloze", text: "培训材料指出，圣经的权威在于它是___。", options: ["历代教会的共识", "古代文化的记录", "人的宗教经验", "神的话"], ans: "神的话", exp: "圣经的权威在于它是神的话；神的话永远安定在天，指导信心生活。" },
+    { type: "cloze", text: "圣经无误不等于我的___无误；服事者要渴慕先被神的话语喂养。", options: ["解释", "祷告", "读经计划", "服事"], ans: "解释", exp: "个人解释不等于圣经本身的权威；解经要谦卑、留意上下文和文体。服事者也应先渴慕并被神的话语喂养，再用神的话语喂养他人。" }
+];
+
+const game = {
+    qIdx: 0,
+    score: 0,
+    currentQ: null,
+    userAns: null,
+    puzzleState: [],
+    start: function() {
+        this.qIdx = 0;
+        this.score = 0;
+        this.switchScreen("screen-game");
+        this.loadQuestion();
+    },
+    loadQuestion: function() {
+        if (this.qIdx >= QUESTIONS.length) return this.endGame();
+        this.currentQ = QUESTIONS[this.qIdx];
+        document.getElementById("hud-level").textContent = "圣经介绍";
+        document.getElementById("hud-progress").textContent = (this.qIdx + 1) + " / " + QUESTIONS.length;
+        document.getElementById("hud-score").textContent = this.score + " 分";
+        const qTextElem = document.getElementById("q-text");
+        qTextElem.innerText = this.currentQ.type === "cloze" ? "" : (this.currentQ.q || this.currentQ.text);
+        const labels = {choice:"📖 单选题",puzzle:"🧩 经文拼图",cloze:"✍️ 关键填空"};
+        document.getElementById("q-type-tag").innerText = labels[this.currentQ.type];
+        const area = document.getElementById("interaction-area");
+        area.innerHTML = "";
+        area.className = "";
+        document.getElementById("feedback-box").className = "feedback";
+        document.getElementById("btn-check").style.display = "block";
+        document.getElementById("btn-next").style.display = "none";
+        this.userAns = null;
+        if (this.currentQ.type === "choice") this.renderChoice(area);
+        else if (this.currentQ.type === "puzzle") this.renderPuzzle(area);
+        else this.renderCloze(area);
+        document.querySelector(".q-card").scrollTop = 0;
+    },
+    renderChoice: function(container) {
+        container.className = "options-list";
+        this.currentQ.options.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "opt-btn";
+            btn.innerText = opt;
+            btn.onclick = () => {
+                document.querySelectorAll("#interaction-area .opt-btn").forEach(b => b.classList.remove("selected"));
+                btn.classList.add("selected");
+                this.userAns = idx;
+            };
+            container.appendChild(btn);
+        });
+    },
+    renderPuzzle: function(container) {
+        container.innerHTML = '<div id="puzzle-target" class="puzzle-area"></div><div id="puzzle-source" class="puzzle-source"></div>';
+        this.puzzleState = [];
+        const parts = this.currentQ.parts.map((text, idx) => ({text:text,idx:idx}));
+        for (let i=parts.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [parts[i],parts[j]]=[parts[j],parts[i]]; }
+        const sourceDiv = document.getElementById("puzzle-source");
+        parts.forEach(p => {
+            const piece = document.createElement("div");
+            piece.className = "puzzle-piece";
+            piece.innerText = p.text;
+            piece.onclick = e => this.handlePuzzleClick(p,e.currentTarget);
+            sourceDiv.appendChild(piece);
+        });
+    },
+    handlePuzzleClick: function(partObj,domEl) {
+        if (domEl.classList.contains("used")) return;
+        this.puzzleState.push(partObj.idx);
+        const clone = document.createElement("div");
+        clone.className = "puzzle-piece";
+        clone.innerText = partObj.text;
+        clone.onclick = () => {
+            const pos = this.puzzleState.indexOf(partObj.idx);
+            if (pos !== -1) this.puzzleState.splice(pos,1);
+            clone.remove();
+            domEl.classList.remove("used");
+        };
+        document.getElementById("puzzle-target").appendChild(clone);
+        domEl.classList.add("used");
+    },
+    renderCloze: function(container) {
+        const parts = this.currentQ.text.split(/(___)/g);
+        const wrapper = document.createElement("div");
+        wrapper.className = "cloze-text";
+        parts.forEach(part => {
+            if (part === "___") {
+                const gap = document.createElement("span");
+                gap.className = "cloze-gap";
+                gap.id = "dynamic-gap";
+                gap.innerText = "?";
+                wrapper.appendChild(gap);
+            } else {
+                const text = document.createElement("span");
+                text.innerText = part;
+                wrapper.appendChild(text);
+            }
+        });
+        const options = document.createElement("div");
+        options.className = "cloze-options";
+        this.currentQ.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "cloze-btn";
+            btn.innerText = opt;
+            btn.onclick = () => {
+                document.getElementById("dynamic-gap").innerText = opt;
+                options.querySelectorAll(".cloze-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                this.userAns = opt;
+            };
+            options.appendChild(btn);
+        });
+        container.appendChild(wrapper);
+        container.appendChild(options);
+    },
+    checkAnswer: function() {
+        const type = this.currentQ.type;
+        let isCorrect = false;
+        if (type === "choice") {
+            if (this.userAns === null) return alert("请先选择一个答案");
+            isCorrect = this.userAns === this.currentQ.ans;
+            const buttons = document.querySelectorAll("#interaction-area .opt-btn");
+            if (isCorrect) buttons[this.userAns].classList.add("correct");
+            else { buttons[this.userAns].classList.add("wrong"); buttons[this.currentQ.ans].classList.add("correct"); }
+        } else if (type === "puzzle") {
+            if (this.puzzleState.length !== this.currentQ.order.length) return alert("请将所有词块放入上方区域");
+            isCorrect = JSON.stringify(this.puzzleState) === JSON.stringify(this.currentQ.order);
+        } else {
+            if (this.userAns === null) return alert("请先选择一个词语");
+            isCorrect = this.userAns === this.currentQ.ans;
+        }
+        if (isCorrect) this.score = (Number.isFinite(this.score) ? this.score : 0) + 10;
+        document.getElementById("hud-score").textContent = this.score + " 分";
+        const feedback = document.getElementById("feedback-box");
+        feedback.className = isCorrect ? "feedback show correct" : "feedback show wrong";
+        document.getElementById("fb-title").innerHTML = isCorrect ? "✅ 回答正确" : "❌ 答案错误";
+        document.getElementById("fb-msg").innerHTML = this.currentQ.exp;
+        document.getElementById("btn-check").style.display = "none";
+        document.getElementById("btn-next").style.display = "block";
+        document.querySelector(".q-card").scrollTop = document.querySelector(".q-card").scrollHeight;
+    },
+    nextQuestion: function() {
+        this.qIdx++;
+        if (this.qIdx < QUESTIONS.length) this.loadQuestion();
+        else this.endGame();
+    },
+    endGame: function() {
+        this.switchScreen("screen-final");
+        const safeScore = Number.isFinite(this.score) ? this.score : 0;
+        const maxScore = QUESTIONS.length * 10;
+        document.getElementById("final-score").textContent = safeScore + " / " + maxScore;
+        const ratio = safeScore / maxScore;
+        const rank = ratio >= 0.9 ? "🏆 扎根深厚" : (ratio >= 0.7 ? "📜 熟悉圣经" : (ratio >= 0.5 ? "🌱 持续成长" : "📖 继续学习"));
+        document.getElementById("final-rank").innerHTML = rank + "<br>继续扎根圣言！";
+    },
+    switchScreen: function(id) {
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+    }
+};
+</script>
+</body>
+</html>
