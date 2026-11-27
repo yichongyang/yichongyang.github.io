@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#203b59">
+  <title>《约翰福音》救恩启示的高潮｜30题学习测验</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "DM Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: #354653;
+      background: #f5f2eb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: #f5f2eb; }
+    button { font: inherit; }
+    .quiz-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 20px 14px;
+      animation: appear .32s ease-out both;
+    }
+    .welcome-screen {
+      align-items: center;
+      justify-content: center;
+      color: #fffaf2;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 78% 18%, rgba(220, 155, 82, .22), transparent 29%),
+        radial-gradient(ellipse at 12% 88%, rgba(113, 151, 151, .19), transparent 34%),
+        linear-gradient(138deg, #203b59, #2e526c 58%, #203e50);
+    }
+    .welcome-screen::before {
+      position: absolute;
+      content: "";
+      width: min(70vw, 570px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 38px rgba(255,255,255,.025), 0 0 0 88px rgba(255,255,255,.02);
+      top: -220px;
+      right: -210px;
+      pointer-events: none;
+    }
+    .welcome-content { width: min(100%, 520px); position: relative; z-index: 1; }
+    .welcome-mark {
+      width: 58px; height: 58px; border: 1px solid rgba(255,255,255,.28); border-radius: 50%;
+      display: grid; place-items: center; margin: 0 auto 24px; color: #e7b77c;
+    }
+    .welcome-mark svg { width: 27px; height: 27px; }
+    .welcome-eyebrow { color: #e8bd89; font-size: .73rem; letter-spacing: .2em; font-weight: 700; }
+    .welcome-title {
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-size: clamp(2rem, 7vw, 3rem);
+      line-height: 1.34; font-weight: 600; letter-spacing: .04em; margin: 13px 0 8px;
+    }
+    .welcome-subtitle { margin: 0; color: rgba(255,250,242,.78); font-size: .95rem; }
+    .welcome-details {
+      width: fit-content; max-width: 100%;
+      margin: 32px auto 24px; padding: 17px 20px; border-radius: 18px;
+      background: rgba(255,255,255,.095); border: 1px solid rgba(255,255,255,.14);
+      text-align: left; line-height: 1.9; color: rgba(255,250,242,.91); font-size: .88rem;
+    }
+    .welcome-details strong { display: block; color: #fff; font-size: .98rem; margin-bottom: 7px; }
+    .detail-row { display: flex; gap: 10px; align-items: baseline; }
+    .detail-dot { color: #e8bd89; font-size: .85rem; }
+    .welcome-note { font-size: .8rem; color: rgba(255,250,242,.68); margin: 0 0 25px; }
+    .primary-button, .next-button {
+      border: 0; background: #d9813e; color: #fff; border-radius: 999px; padding: 13px 25px;
+      min-height: 48px; font-weight: 700; cursor: pointer; box-shadow: 0 7px 17px rgba(15,30,44,.2);
+      transition: transform .18s, background-color .18s, opacity .18s;
+    }
+    .primary-button:hover, .next-button:hover { background: #c86d31; transform: translateY(-1px); }
+    .primary-button:active, .next-button:active { transform: scale(.98); }
+    .primary-button:focus-visible, .next-button:focus-visible, .option-button:focus-visible,
+    .piece-button:focus-visible, .cloze-button:focus-visible, .restart-button:focus-visible {
+      outline: 3px solid #e7a968; outline-offset: 3px;
+    }
+    .primary-button:disabled, .next-button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .welcome-screen .primary-button { min-width: 210px; }
+    .quiz-footer { margin-top: auto; padding-top: 16px; text-align: center; color: #85837e; font-size: .68rem; }
+    .welcome-screen .quiz-footer { color: rgba(255,255,255,.48); }
+    .game-screen { width: min(100%, 760px); margin: 0 auto; }
+    .game-topline { display: flex; align-items: center; justify-content: space-between; margin: 2px 2px 13px; }
+    .brand-label { color: #28445e; font-size: .88rem; font-weight: 700; letter-spacing: .04em; }
+    .restart-button {
+      border: 1px solid #dfd8cd; background: rgba(255,255,255,.58); color: #59616a;
+      border-radius: 999px; padding: 7px 13px; cursor: pointer; font-size: .76rem; font-weight: 600;
+    }
+    .restart-button:hover { background: #fff; color: #213d59; }
+    .hud {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+      padding: 11px 15px; border-radius: 16px; background: #fff;
+      box-shadow: 0 4px 14px rgba(45,53,61,.055); color: #314c65; font-size: .82rem; font-weight: 700;
+    }
+    .hud-score { text-align: right; color: #c66e30; }
+    .progress-track { height: 5px; background: #e7e0d5; border-radius: 10px; overflow: hidden; margin: 13px 4px 18px; }
+    .progress-fill { height: 100%; border-radius: inherit; background: #d98241; transition: width .3s ease; }
+    .question-card {
+      background: #fff; border: 1px solid #ebe5db; border-radius: 18px; padding: clamp(18px, 4vw, 28px);
+      box-shadow: 0 9px 26px rgba(47,54,61,.06); min-height: 350px;
+    }
+    .question-tag {
+      display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 11px;
+      color: #697785; background: #f0f1ef; font-size: .72rem; font-weight: 700; margin-bottom: 16px;
+    }
+    .question-text {
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-size: clamp(1.08rem, 3.6vw, 1.32rem); font-weight: 600;
+      line-height: 1.75; color: #2c4358; margin: 0 0 20px;
+    }
+    .options-list { display: flex; flex-direction: column; gap: 9px; }
+    .option-button {
+      display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left;
+      background: #fff; color: #454d53; border: 1px solid #e2e3df; border-radius: 12px;
+      padding: 12px 14px; cursor: pointer; line-height: 1.55; font-size: .9rem;
+      transition: border-color .16s, background-color .16s, transform .16s;
+    }
+    .option-button:hover:not(:disabled) { border-color: #91a0a9; background: #f8faf9; transform: translateX(2px); }
+    .option-index {
+      flex: 0 0 23px; width: 23px; height: 23px; display: grid; place-items: center;
+      border-radius: 50%; background: #f0f1ef; color: #687987; font-size: .72rem; font-weight: 700;
+    }
+    .option-button.selected { border-color: #314e69; background: #edf3f6; color: #28445e; }
+    .option-button.correct { border-color: #519c72; background: #e8f5ec; color: #245a38; }
+    .option-button.wrong { border-color: #c86455; background: #fbedea; color: #783c33; }
+    .puzzle-target {
+      min-height: 86px; padding: 11px; border: 2px dashed #c7c9c4; border-radius: 13px;
+      background: #f8f8f5; display: flex; align-content: flex-start; flex-wrap: wrap; gap: 8px;
+    }
+    .puzzle-target-label { color: #8a8d89; width: 100%; font-size: .75rem; }
+    .piece-button {
+      border: 0; border-radius: 999px; background: #314e69; color: #fff; padding: 8px 13px;
+      cursor: pointer; font-size: .83rem; line-height: 1.4;
+    }
+    .piece-button:hover:not(:disabled) { background: #243f58; }
+    .piece-button.used { opacity: .32; cursor: default; }
+    .puzzle-source { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 13px; border-top: 1px solid #eeece7; }
+    .puzzle-source-hint { flex-basis: 100%; color: #838983; font-size: .75rem; margin-bottom: 2px; }
+    .puzzle-selection { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .cloze-inline-gap {
+      display: inline-block; min-width: 3.2em; padding: 0 5px; margin: 0 2px;
+      text-align: center; color: #bd6542; border-bottom: 2px solid #314e69;
+      font-weight: 700; vertical-align: baseline;
+    }
+    .cloze-options { display: flex; flex-wrap: wrap; gap: 9px; }
+    .cloze-button {
+      border: 1.5px solid #536b7d; background: #fff; color: #34516a;
+      padding: 8px 15px; border-radius: 999px; cursor: pointer; font-weight: 600;
+    }
+    .cloze-button.selected { background: #314e69; color: #fff; }
+    .cloze-button.correct { border-color: #519c72; background: #e8f5ec; color: #245a38; }
+    .cloze-button.wrong { border-color: #c86455; background: #fbedea; color: #783c33; }
+    .feedback {
+      margin-top: 19px; padding: 13px 15px; border-radius: 12px; border-left: 4px solid #a9aaa5;
+      background: #f5f5f2; color: #47515a; line-height: 1.65; font-size: .87rem;
+    }
+    .feedback.correct { border-left-color: #519c72; background: #eef8f0; }
+    .feedback.wrong { border-left-color: #c86455; background: #fcf0ed; }
+    .feedback-heading { font-weight: 700; color: #2f5840; margin-bottom: 4px; }
+    .feedback.wrong .feedback-heading { color: #873e34; }
+    .feedback p { margin: 0; }
+    .action-area { display: flex; justify-content: center; margin: 17px 0 6px; }
+    .action-area .primary-button, .action-area .next-button { width: min(100%, 280px); }
+    .final-screen { align-items: center; justify-content: center; text-align: center; }
+    .final-card {
+      width: min(100%, 500px); padding: clamp(25px, 6vw, 42px); background: #fff;
+      border: 1px solid #e9e2d7; border-radius: 22px; box-shadow: 0 14px 38px rgba(44,54,64,.08);
+    }
+    .final-kicker { color: #c2783c; font-weight: 700; letter-spacing: .14em; font-size: .75rem; }
+    .final-title {
+      color: #2c4358; font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-size: clamp(1.7rem, 6vw, 2.25rem); margin: 10px 0 5px;
+    }
+    .final-subtitle { color: #79817f; margin: 0; }
+    .final-score { font-size: clamp(3.2rem, 12vw, 5rem); font-weight: 700; color: #c87435; line-height: 1.1; margin: 20px 0 4px; letter-spacing: -.05em; }
+    .final-out-of { color: #89908e; font-size: .9rem; }
+    .final-rank { margin: 22px 0 25px; padding: 15px; border-radius: 14px; background: #f6f3ed; color: #435566; line-height: 1.7; }
+    .final-screen .quiz-footer { width: 100%; }
+    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 600px) {
+      .quiz-screen { padding: 14px 13px 10px; }
+      .question-card { min-height: 0; }
+      .hud { padding: 10px 12px; font-size: .76rem; }
+      .welcome-screen { padding: 24px 19px 14px; }
+      .welcome-details { margin-top: 25px; }
+      .option-button { padding: 11px 12px; font-size: .86rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const questions = [
+      {
+        type: 'choice',
+        prompt: '与前三卷“符类福音”相比，《约翰福音》最独特的叙述侧重点是什么？',
+        options: [
+          '侧重耶稣的“身份与来源” — 祂是谁、从哪里来，深度揭示祂的神性',
+          '侧重详细记录耶稣的生平家谱与童年生活故事',
+          '侧重按时间顺序记录耶稣在加利利的所有传道行程',
+          '侧重教导初代教会如何设立长老与执事的行政制度'
+        ],
+        answer: 0,
+        explanation: '前三卷福音书（符类福音）侧重耶稣的“行动与教导”（祂做了什么、说了什么）；而《约翰福音》侧重耶稣的“身份与来源”（祂是谁、从哪里来），对耶稣的神性进行深度揭示。'
+      },
+      {
+        type: 'choice',
+        prompt: '根据约翰福音 20:30-31，约翰写下这卷书的明确目的是什么？',
+        options: [
+          '叫你们信耶稣是基督，是神的儿子，并且信了祂就可以因祂的名得生命',
+          '完整记录耶稣在世上所行的每一件神迹奇事，不遗漏任何细节',
+          '证明施洗约翰是旧约中最后一位也是最大的一位先知',
+          '向罗马帝国政府辩明基督徒是奉公守法的良民'
+        ],
+        answer: 0,
+        explanation: '约翰在20:30-31明确宣告：“但记这些事，要叫你们信耶稣是基督，是神的儿子，并且叫你们信了祂，就可以因祂的名得生命。”'
+      },
+      {
+        type: 'cloze',
+        prompt: '《约翰福音》结构严密、富有诗意，它的核心关键词包括“生命”、“光”、“信”、“见证”和“___”。',
+        options: ['神迹（记号）', '律法', '家谱', '圣殿'],
+        answer: '神迹（记号）',
+        explanation: '材料指出，《约翰福音》的核心词是“生命”、“光”、“信”、“见证”和“神迹（记号）”，整卷书以此唤醒读者对“耶稣是谁”的认识。'
+      },
+      {
+        type: 'puzzle',
+        prompt: '按《约翰福音》序言（1:1-18）的启示脉络，排列以下五个层次：',
+        pieces: [
+          '道的见证与预备（1:6-8）',
+          '“道”的先存性和神性（1:1-2）',
+          '道成肉身与彰显（1:14-18）',
+          '道的创造与生命（1:3-5）',
+          '道的降临与接待（1:9-13）'
+        ],
+        order: [1, 3, 0, 4, 2],
+        explanation: '约1:1-18序言依次从“道的先存与神性”、“创造与生命”、“施洗约翰的见证与预备”、“道的降临与接待”，最终推进到“道成肉身与彰显”的高潮。'
+      },
+      {
+        type: 'choice',
+        prompt: '在约 1:1“太初有道，道与神同在，道就是神”中，“道与神同在”主要表明了什么神学真理？',
+        options: [
+          '道与神的位格有别，是位格之间的“同在”',
+          '道是在创造天地之后才被父神造出来的第一位天使',
+          '道与神是完全同一个位格，没有任何位格上的区分',
+          '道只是一种抽象的宇宙哲学规律，没有位格'
+        ],
+        answer: 0,
+        explanation: '“太初有道”说明先存性；“道与神同在”说明道与神有别，是位格与位格之间的同在；“道就是神”说明道的本质与神完全相同、同质同等。'
+      },
+      {
+        type: 'choice',
+        prompt: '约 1:3 宣告“万物是借着他造的；凡被造的，没有一样不是借着他造的”，这确立了耶稣怎样的地位？',
+        options: [
+          '祂不是受造物的一部分，而是创造万有的执行者与创造主',
+          '祂是受造界中最完美、最高级的第一位受造者',
+          '祂只负责创造属灵的世界，物质世界是由天使创造的',
+          '祂在道成肉身之后才开始拥有创造的能力'
+        ],
+        answer: 0,
+        explanation: '约翰一开口就把耶稣放在创造主的位置上，而非受造界之内。万物都是借着祂造的，祂是生命的源头与创造的执行者。'
+      },
+      {
+        type: 'cloze',
+        prompt: '约 1:5“光照在黑暗里，黑暗却不接受光”，原文也可理解为黑暗不能___光。',
+        options: ['胜过', '看见', '靠近', '理解'],
+        answer: '胜过',
+        explanation: '和合本译作“不接受”，原文也可理解为“黑暗不能胜过光”。这句话既是陈述（人拒绝光），也是应许（光终将驱走黑暗）。'
+      },
+      {
+        type: 'choice',
+        prompt: '在《约翰福音》序言中，施洗约翰的角色被如何严格界定？',
+        options: [
+          '他不是那光，乃是要为光作见证，让人信耶稣而非仰望他自己',
+          '他就是那照亮一切生在世上之人的真光',
+          '他是新约时代第一位行出七大神迹的使徒',
+          '他是旧约律法的终结者，拥有赐人永生的权柄'
+        ],
+        answer: 0,
+        explanation: '约1:8明确指出：“他不是那光，乃是要为光作见证。”所有见证的最终目的都是指向耶稣，让人因信耶稣得生命。'
+      },
+      {
+        type: 'choice',
+        prompt: '约 1:11-12 中，从“悲剧性陈述”到“福音性转折”的关键是什么？',
+        options: [
+          '自己的人虽不接待祂，但凡接待祂（信祂名）的人，就赐他们权柄作神的儿女',
+          '犹太人拒绝了祂，因此神决定完全废除对以色列人的所有应许',
+          '凡严格遵守摩西律法和血统传承的人，自动获得神儿女的名分',
+          '因世人不接待光，真光便收回了照亮普世人类的恩典'
+        ],
+        answer: 0,
+        explanation: '“自己的人倒不接待他”是悲剧性陈述；“凡接待他的，就是信他名的人，他就赐他们权柄，作神的儿女”是福音性转折，这权柄不靠血统，乃靠神的应许。'
+      },
+      {
+        type: 'cloze',
+        prompt: '约 1:14“道成了肉身，住在我们中间”，其中“住”的原文意思是指“___”，指向旧约旷野的会幕。',
+        options: ['搭帐棚', '建圣殿', '立祭坛', '作君王'],
+        answer: '搭帐棚',
+        explanation: '“住”原文字面是“搭帐棚”（支搭帐幕），指向旧约旷野的会幕——神荣耀的同在如今在耶稣基督身上真实地临到人间。'
+      },
+      {
+        type: 'choice',
+        prompt: '为什么培训材料称《约翰福音》1:1-18 序言为整卷书的“缩影”？',
+        options: [
+          '后面书卷中的“生命、光、见证、信、接待、荣光”等核心主题都在这里预演过了',
+          '因为它按顺序罗列了全书二十一章的所有时间与地点清单',
+          '因为它提前剧透了耶稣在十字架上受难与复活的全部经过',
+          '因为它记录了十二使徒各自被呼召的详细背景故事'
+        ],
+        answer: 0,
+        explanation: '序言浓缩了全书的神学钥匙，后面展开的“生命、光、见证、信、接待、神的儿女、荣光”都在1:1-18中预先呈现。'
+      },
+      {
+        type: 'choice',
+        prompt: '约翰刻意用“神迹（记号）”而非普通的“异能”来称呼耶稣的作为，这说明神迹的本质是什么？',
+        options: [
+          '神迹是一个“指示牌”，目的不是表演，而是指认行神迹者的神性身份',
+          '神迹是为了满足群众的好奇心，证明耶稣拥有超自然的魔术技巧',
+          '神迹只是为了解决人类肉体上的疾病与物质缺乏，没有更深含义',
+          '神迹证明只要人有足够的信心，每个人都能行出与耶稣相同的奇事'
+        ],
+        answer: 0,
+        explanation: '“记号”（Sign）的本质是指示牌，它超越自然律，目的不是为了炫耀或表演，而是指向行神迹者的身份——祂是基督、是神的儿子。'
+      },
+      {
+        type: 'puzzle',
+        prompt: '按《约翰福音》记载的先后顺序，排列以下四个神迹（记号）：',
+        pieces: [
+          '五饼二鱼喂饱五千人（约6章）',
+          '迦拿婚宴水变酒（约2章）',
+          '使拉撒路复活（约11章）',
+          '医治毕士大池旁的瘫子（约5章）'
+        ],
+        order: [1, 3, 0, 2],
+        explanation: '约翰福音七大神迹的顺序为：1.水变酒（2章）→ 2.医大臣之子（4章）→ 3.医毕士大池瘫子（5章）→ 4.喂饱五千人（6章）→ 5.水面行走（6章）→ 6.医治生来瞎眼（9章）→ 7.拉撒路复活（11章）。'
+      },
+      {
+        type: 'choice',
+        prompt: '在迦拿婚宴“水变酒”（约 2:1-11）的第一个神迹中，耶稣主要显明了哪方面的神性？',
+        options: [
+          '超越自然规律的创造能力，证明祂是万有的创造者',
+          '胜过死亡权势的能力，证明祂是复活与生命的主',
+          '不受空间距离限制的能力，证明祂的话语跨越千里',
+          '开启人属灵眼睛的能力，证明祂是照亮黑暗的世界之光'
+        ],
+        answer: 0,
+        explanation: '耶稣超越葡萄生长、采摘、发酵酿造的时间与自然律，瞬间将水变成上好美酒，彰显了只有造物主才具备的创造能力。'
+      },
+      {
+        type: 'choice',
+        prompt: '耶稣在迦拿只说了一句话“回去吧，你的儿子活了”，就医好了在迦百农濒死的大臣之子（约 4:46-54），这显明了什么？',
+        options: [
+          '耶稣的话带着生命和能力，拥有超越空间距离限制的神性',
+          '必须等到大臣赶回家中并献上祭物后，医治才会正式生效',
+          '神迹的发生完全取决于这位大臣的官职地位与财富',
+          '耶稣必须亲自到病人床前按手祷告才能赶走病魔'
+        ],
+        answer: 0,
+        explanation: '大臣在迦拿求问，儿子在迦百农同日同时痊愈，显明耶稣的话语带着赐生命的能力，完全不受空间距离的限制。'
+      },
+      {
+        type: 'cloze',
+        prompt: '在毕士大池旁，耶稣医治了病了三十八年的瘫子（约 5:1-18），更在___行这事，显明祂是安息日的主。',
+        options: ['安息日', '逾越节', '住棚节', '修殿节'],
+        answer: '安息日',
+        explanation: '面对毫无指望、无法自救的瘫子，耶稣用一句话赐下新生命，并且刻意在安息日医治他，显明祂是生命的源头与安息日的主。'
+      },
+      {
+        type: 'choice',
+        prompt: '“五饼二鱼喂饱五千人”（约 6:1-14）除了显明耶稣是供应一切的主，在约翰福音中更指向什么属灵真理？',
+        options: [
+          '指向耶稣自己所说“我就是生命的粮”，能满足人灵魂深处的饥饿',
+          '教导门徒如何建立高效的社会慈善与粮食分配组织',
+          '证明以色列人在旷野不再需要劳作就能天天得着免费食物',
+          '预示耶稣即将带领群众起义推翻罗马帝国的统治'
+        ],
+        answer: 0,
+        explanation: '约翰的重点不止于物质的饱足，这个神迹直接指向耶稣紧接着的宣告：“我就是生命的粮”（约6:35），满足灵魂深处的饥饿。'
+      },
+      {
+        type: 'choice',
+        prompt: '门徒在加利利海遭遇狂风大浪时，“耶稣在水面上行走”（约 6:15-21）显明了祂怎样的神性？',
+        options: [
+          '超越自然律，对风浪与自然界拥有绝对的管辖权',
+          '祂拥有轻功般的特殊体能，能够在风平浪静的水面滑行',
+          '祂借着水面的异象向门徒预告他们将来都要成为渔夫',
+          '只要门徒划船技术足够熟练，就能靠自己平息海上的风浪'
+        ],
+        answer: 0,
+        explanation: '狂风大作、海浪翻腾之时，耶稣踏浪而来并说“是我，不要怕”，显明祂超越自然律，是掌管万有的主。'
+      },
+      {
+        type: 'choice',
+        prompt: '面对门徒问“这人生来是瞎眼的，是谁犯了罪？”（约 9:1-7），耶稣的回答与医治显明了什么？',
+        options: [
+          '是要在他身上显出神的作为来，显明耶稣是“世界的光”，能开启肉身与属灵的眼睛',
+          '证实世上所有的先天疾病都是父母犯罪直接遗传的惩罚',
+          '证明西罗亚池的水本身具有神奇的天然医疗矿物质成分',
+          '说明瞎子必须先认清自己过去所有的罪恶才能获得医治'
+        ],
+        answer: 0,
+        explanation: '耶稣否定“非此即彼的因果报应论”，指出是要在他身上显出神的作为，印证祂是“世界的光”（约8:12），除去罪的恶果。'
+      },
+      {
+        type: 'cloze',
+        prompt: '“使拉撒路复活”（约 11:1-44）是七大神迹中最大的一个，直接显明耶稣胜过___的能力。',
+        options: ['死亡', '疾病', '风浪', '饥饿'],
+        answer: '死亡',
+        explanation: '拉撒路死了四天，在人看已彻底腐坏绝望，但耶稣呼叫他从坟墓出来，宣告祂就是复活和生命，直接胜过罪带来的最终咒诅——死亡。'
+      },
+      {
+        type: 'choice',
+        prompt: '当耶稣在《约翰福音》中多次使用“我是”（希腊文 Ego eimi）来宣告自己时，其旧约背景是什么？',
+        options: [
+          '呼应出埃及记 3:14 神对摩西启示的圣名“我是自有永有的”',
+          '引用大卫王在诗篇中登基作王时的王室加冕誓词',
+          '借用当时希腊哲学家柏拉图探讨自我意识的学术术语',
+          '模仿旧约先知以赛亚在圣殿中认罪时的谦卑自称'
+        ],
+        answer: 0,
+        explanation: '出3:14神对摩西说“我是自有永有的”，希腊文七十士译本即用“Ego eimi”。耶稣使用“我是”，是在直接启示自己与耶和华同等的身份。'
+      },
+      {
+        type: 'choice',
+        prompt: '在耶稣七个连接述语的“我是”中，哪一个宣告直接指明祂是到父神那里去的唯一途径？',
+        options: [
+          '我是道路、真理、生命（约 14:6）',
+          '我是生命的粮（约 6:35）',
+          '我是真葡萄树（约 15:5）',
+          '我是好牧人（约 10:11）'
+        ],
+        answer: 0,
+        explanation: '约14:6耶稣说：“我就是道路、真理、生命；若不借着我，没有人能到父那里去。”指明祂是通往神那里的唯一途径。'
+      },
+      {
+        type: 'cloze',
+        prompt: '在七个“我是”中，耶稣说：“我是___，信徒常连于我，才能结出生命的果子。”（约 15:5）',
+        options: ['真葡萄树', '羊的门', '世界的光', '生命的粮'],
+        answer: '真葡萄树',
+        explanation: '约15:5“我是葡萄树，你们是枝子。常在我里面的，我也常在他里面，这人就多结果子。”强调信徒与基督生命连结的必要。'
+      },
+      {
+        type: 'choice',
+        prompt: '在耶稣七个连接述语的“我是”中，哪两个宣告最直接对应“救恩的唯一入口”与“为羊舍命的保护”？',
+        options: [
+          '“我是羊的门”（10:9）与“我是好牧人”（10:11）',
+          '“我是世界的光”（8:12）与“我是生命的粮”（6:35）',
+          '“我是复活，我是生命”（11:25）与“我是真葡萄树”（15:5）',
+          '“我是道路、真理、生命”（14:6）与“我是世界的光”（8:12）'
+        ],
+        answer: 0,
+        explanation: '在约翰福音第10章中，“我是羊的门”（10:9）指明进入救恩的唯一途径；“我是好牧人”（10:11）则指明祂为羊舍命、认识羊并保护羊。'
+      },
+      {
+        type: 'choice',
+        prompt: '在约 8:58 中，耶稣说“还没有亚伯拉罕，就有了我（Ego eimi）”，为什么犹太人听后立刻拿起石头要打祂？',
+        options: [
+          '因为这里是不带宾语的独立“我是”，等于直接宣告自己就是自有永有的耶和华神',
+          '因为犹太人认为耶稣记错了旧约族谱中亚伯拉罕出生的具体年代',
+          '因为耶稣公开批评亚伯拉罕在迦南地所筑的祭坛不合律法',
+          '因为当时罗马帝国法律禁止任何犹太人在圣殿里公开演讲'
+        ],
+        answer: 0,
+        explanation: '耶稣没有说“我存在过”，而是用无宾语的绝对宣告“我是”（Ego eimi），直接宣称自己就是旧约自有永有的耶和华，犹太人认为这是僭妄而拿石头要打祂。'
+      },
+      {
+        type: 'cloze',
+        prompt: '《约翰福音》贯穿始终的逻辑链条是：神迹（记号）是为了引发___，而这又使人得生命。',
+        options: ['信心', '惊叹', '知识', '律法'],
+        answer: '信心',
+        explanation: '材料总结指出，读《约翰福音》的目的不是停留在“惊叹”，而是“神迹（记号）是为了引发信心，信心是为了得生命”（约20:30-31）。'
+      },
+      {
+        type: 'choice',
+        prompt: '对于今天没有亲眼见过耶稣在世行神迹的我们，约 20:29 赐下了怎样的应许与安慰？',
+        options: [
+          '“那没有看见就信的，有福了” — 借着约翰记下的见证，我们能坚定信靠赐永生的主',
+          '必须等到亲眼看见超自然异象之后，信仰才算真正有效',
+          '只有第一世纪亲眼见过复活主的人才能领受完整的救恩',
+          '今天的信徒应当不断祈求重演七大神迹来证明圣经的真实'
+        ],
+        answer: 0,
+        explanation: '耶稣对多马说：“你因看见了我才信；那没有看见就信的，有福了。”借着约翰记录的这些“记号”，今天的读者同样能坚信并得着生命。'
+      },
+      {
+        type: 'choice',
+        prompt: '培训材料总结指出，“道成肉身”作为救恩启示的最高潮，向我们揭示了一位怎样的神？',
+        options: [
+          '无限的神取了有限的人性住在我们中间，祂不是高高在上的抽象概念，而是可看见、听见、摸着的“道”',
+          '神只是短暂地披上一层虚幻的人类外衣，并没有真正经历人间的软弱与局限',
+          '神将自己的神性完全丢弃，变成了一个与普通人毫无二致的凡夫俗子',
+          '神只向少数具有神秘主义灵修天赋的学者启示祂自己的存在'
+        ],
+        answer: 0,
+        explanation: '无限的神进入有限，不可见的神成为可见。基督信仰的神不是高高在上的哲学概念，而是一位进入历史、让人可以看见、听见、摸着的“道”。'
+      },
+      {
+        type: 'choice',
+        prompt: '在阅读《约翰福音》时，为了避免把神迹当成孤立的“奇事”或“魔术”，我们应当把握什么核心原则？',
+        options: [
+          '透过神迹去认识“行神迹的主”，看见这七个记号逐步揭开耶稣是基督、神儿子的身份',
+          '深入研究每一个神迹背后的物理学与化学自然原理',
+          '只关注神迹发生时的地理环境与围观群众的人数统计',
+          '把《约翰福音》当作一本教导如何复制神迹的实用操作手册'
+        ],
+        answer: 0,
+        explanation: '材料“关键提醒”强调：神迹是为了显明神性，七个神迹是逐步揭开耶稣身份的指示牌。透过神迹认识“行神迹的主”，才是约翰写书的本意。'
+      },
+      {
+        type: 'cloze',
+        prompt: '阅读《约翰福音》最终极的目的，不是停留在惊叹，而是因着___耶稣的名得生命。',
+        options: ['信', '怕', '传', '学'],
+        answer: '信',
+        explanation: '约20:31是整卷书的终极总结：“并且叫你们信了祂，就可以因祂的名得生命。”'
+      }
+    ];
+
+    const TYPE_LABELS = { choice: '单选题', puzzle: '顺序拼图', cloze: '关键填空' };
+    const OPTION_MARKS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const TOTAL_POINTS = questions.length * 10;
+    const app = document.getElementById('app');
+    let screen = 'welcome';
+    let questionIndex = 0;
+    let score = 0;
+    let choiceAnswer = null;
+    let clozeAnswer = null;
+    let puzzleAnswer = [];
+    let submitted = false;
+    let isCorrect = false;
+
+    function shuffleOptions() {
+      questions.forEach((question) => {
+        if (question.type === 'choice') {
+          const correctText = question.options[question.answer];
+          for (let i = question.options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [question.options[i], question.options[j]] = [question.options[j], question.options[i]];
+          }
+          question.answer = question.options.indexOf(correctText);
+        } else if (question.type === 'cloze') {
+          for (let i = question.options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [question.options[i], question.options[j]] = [question.options[j], question.options[i]];
+          }
+        }
+      });
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function resetQuestion() {
+      choiceAnswer = null;
+      clozeAnswer = null;
+      puzzleAnswer = [];
+      submitted = false;
+      isCorrect = false;
+    }
+
+    function startQuiz() {
+      shuffleOptions();
+      questionIndex = 0;
+      score = 0;
+      resetQuestion();
+      screen = 'game';
+      render();
+    }
+
+    function restartQuiz() { startQuiz(); }
+
+    function canSubmit(question) {
+      if (question.type === 'choice') return choiceAnswer !== null;
+      if (question.type === 'cloze') return clozeAnswer !== null;
+      return puzzleAnswer.length === question.order.length;
+    }
+
+    function checkAnswer() {
+      if (submitted) return;
+      const question = questions[questionIndex];
+      if (!canSubmit(question)) return;
+      if (question.type === 'choice') isCorrect = choiceAnswer === question.answer;
+      else if (question.type === 'cloze') isCorrect = clozeAnswer === question.answer;
+      else isCorrect = puzzleAnswer.every((piece, index) => piece === question.order[index]);
+      submitted = true;
+      if (isCorrect) score += 10;
+      render();
+    }
+
+    function nextQuestion() {
+      if (questionIndex + 1 >= questions.length) {
+        screen = 'final';
+      } else {
+        questionIndex += 1;
+        resetQuestion();
+      }
+      render();
+    }
+
+    function rankMessage() {
+      const ratio = score / TOTAL_POINTS;
+      if (ratio >= .9) return '你对《约翰福音》的神学脉络掌握扎实。愿这位道成肉身的主，使你常连于祂并多结果子。';
+      if (ratio >= .7) return '你已掌握许多关键线索。可以回顾错题解析，再次思想“七大神迹”与“七个我是”的启示。';
+      if (ratio >= .5) return '学习仍在继续。重读约 1:1-18 序言与关键经文，让细节回到整卷书的启示主线中。';
+      return '每一次回到经文，都是新的开始。愿你继续认识那位赐生命、照亮黑暗的永恒之道。';
+    }
+
+    function renderWelcome() {
+      return `
+        <main class="quiz-screen welcome-screen">
+          <div class="welcome-content">
+            <div class="welcome-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 7v14"></path><path d="M3 18V5a1 1 0 0 1 1-1h4a4 4 0 0 1 4 4 4 4 0 0 1 4-4h4a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"></path>
+              </svg>
+            </div>
+            <div class="welcome-eyebrow">圣经纵览 · 约翰福音</div>
+            <h1 class="welcome-title">《约翰福音》<br>救恩启示的高潮</h1>
+            <p class="welcome-subtitle">认识道成肉身、七大神迹与“我是”的终极启示</p>
+            <section class="welcome-details" aria-label="测试说明">
+              <strong>30 题连续测试 · 即时解析</strong>
+              <div class="detail-row"><span class="detail-dot" aria-hidden="true">—</span><span>单选题：辨认约翰福音的核心神学与神性启示</span></div>
+              <div class="detail-row"><span class="detail-dot" aria-hidden="true">—</span><span>顺序拼图：梳理序言层次与七大神迹脉络</span></div>
+              <div class="detail-row"><span class="detail-dot" aria-hidden="true">—</span><span>关键填空：掌握经文关键词与核心宣告</span></div>
+            </section>
+            <p class="welcome-note">答对一题得 10 分 · 满分 ${TOTAL_POINTS} 分</p>
+            <button class="primary-button" data-action="start">开始测试</button>
+          </div>
+          <footer class="quiz-footer">© 2026-2027 杨长老圣经训练系列</footer>
+        </main>`;
+    }
+
+    function renderFinal() {
+      return `
+        <main class="quiz-screen final-screen">
+          <section class="final-card" aria-labelledby="final-title">
+            <div class="final-kicker">约翰福音 · 学习完成</div>
+            <h1 class="final-title" id="final-title">测试结束</h1>
+            <p class="final-subtitle">你的最终成绩</p>
+            <div class="final-score">${score}</div>
+            <div class="final-out-of">满分 ${TOTAL_POINTS} 分</div>
+            <div class="final-rank">${rankMessage()}</div>
+            <button class="primary-button" data-action="restart">↻　重新开始</button>
+          </section>
+          <footer class="quiz-footer">© 2026-2027 杨长老圣经训练系列</footer>
+        </main>`;
+    }
+
+    function renderChoice(question) {
+      return `<div class="options-list" role="group" aria-label="选择一个答案">
+        ${question.options.map((option, index) => {
+          let stateClass = choiceAnswer === index ? ' selected' : '';
+          if (submitted && index === question.answer) stateClass = ' correct';
+          else if (submitted && choiceAnswer === index) stateClass = ' wrong';
+          return `<button type="button" class="option-button${stateClass}" data-action="choice" data-index="${index}" ${submitted ? 'disabled' : ''} aria-pressed="${choiceAnswer === index}">
+            <span class="option-index" aria-hidden="true">${OPTION_MARKS[index] || index + 1}</span>
+            <span>${escapeHTML(option)}</span>
+          </button>`;
+        }).join('')}
+      </div>`;
+    }
+
+    function renderPuzzle(question) {
+      const target = puzzleAnswer.length
+        ? puzzleAnswer.map((pieceIndex, orderIndex) =>
+            `<button type="button" class="piece-button" data-action="remove-piece" data-index="${pieceIndex}" ${submitted ? 'disabled' : ''} aria-label="移除第 ${orderIndex + 1} 项：${escapeHTML(question.pieces[pieceIndex])}">
+              <span>${orderIndex + 1}. </span>${escapeHTML(question.pieces[pieceIndex])}
+            </button>`).join('')
+        : '<span class="puzzle-target-label">依次点选下方词块，排列答案</span>';
+      const correction = submitted && !isCorrect
+        ? `<div class="puzzle-selection"><span class="puzzle-source-hint">正确顺序</span>
+            ${question.order.map((pieceIndex, index) => `<span class="piece-button">${index + 1}. ${escapeHTML(question.pieces[pieceIndex])}</span>`).join('')}
+          </div>`
+        : '';
+      return `<div>
+        <div class="puzzle-target" aria-label="已排列的内容">${target}</div>
+        <div class="puzzle-source" role="group" aria-label="可选词块">
+          <span class="puzzle-source-hint">点选词块加入排列；再次点选已放入的词块可移除</span>
+          ${question.pieces.map((piece, index) => {
+            const used = puzzleAnswer.includes(index);
+            return `<button type="button" class="piece-button${used ? ' used' : ''}" data-action="piece" data-index="${index}" ${submitted || used ? 'disabled' : ''} aria-pressed="${used}">${escapeHTML(piece)}</button>`;
+          }).join('')}
+        </div>${correction}
+      </div>`;
+    }
+
+    function renderCloze(question) {
+      return `<div>
+        <div class="cloze-options" role="group" aria-label="选择填空词语">
+          ${question.options.map((option) => {
+            let stateClass = clozeAnswer === option ? ' selected' : '';
+            if (submitted && option === question.answer) stateClass = ' selected correct';
+            else if (submitted && clozeAnswer === option) stateClass = ' wrong';
+            return `<button type="button" class="cloze-button${stateClass}" data-action="cloze" data-value="${escapeHTML(option)}" ${submitted ? 'disabled' : ''} aria-pressed="${clozeAnswer === option}">${escapeHTML(option)}</button>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    function renderGame() {
+      const question = questions[questionIndex];
+      const progress = ((questionIndex + 1) / questions.length) * 100;
+      const promptParts = question.type === 'cloze' ? question.prompt.split('___') : null;
+      const questionTitle = promptParts
+        ? `${escapeHTML(promptParts[0])}<span class="cloze-inline-gap" aria-label="${escapeHTML(clozeAnswer ?? '待填写')}">${clozeAnswer === null ? '　' : escapeHTML(clozeAnswer)}</span>${escapeHTML(promptParts.slice(1).join(''))}`
+        : escapeHTML(question.prompt);
+      let interaction = '';
+      if (question.type === 'choice') interaction = renderChoice(question);
+      if (question.type === 'puzzle') interaction = renderPuzzle(question);
+      if (question.type === 'cloze') interaction = renderCloze(question);
+      const feedback = submitted
+        ? `<div class="feedback ${isCorrect ? 'correct' : 'wrong'}" role="status" aria-live="polite">
+            <div class="feedback-heading">${isCorrect ? '回答正确 · +10 分' : '再认识一次'}</div>
+            <p>${escapeHTML(question.explanation)}</p>
+          </div>`
+        : '';
+      const button = submitted
+        ? `<button class="next-button" data-action="next">${questionIndex + 1 === questions.length ? '查看成绩' : '下一题'}</button>`
+        : `<button class="primary-button" data-action="submit" ${canSubmit(question) ? '' : 'disabled'}>提交答案</button>`;
+      return `
+        <main class="quiz-screen game-screen">
+          <div class="game-topline">
+            <div class="brand-label">约翰福音：救恩启示的高潮</div>
+            <button class="restart-button" data-action="restart">↻　重新开始</button>
+          </div>
+          <section class="hud" aria-label="测验进度">
+            <span>约翰福音</span><span>${questionIndex + 1} / ${questions.length}</span><span class="hud-score">${score} 分</span>
+          </section>
+          <div class="progress-track" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="${questions.length}" aria-valuenow="${questionIndex + 1}">
+            <div class="progress-fill" style="width:${progress}%"></div>
+          </div>
+          <section class="question-card" aria-labelledby="question-prompt">
+            <div class="question-tag">${TYPE_LABELS[question.type]}</div>
+            <h1 class="question-text" id="question-prompt">${questionTitle}</h1>
+            ${interaction}${feedback}
+          </section>
+          <div class="action-area">${button}</div>
+          <footer class="quiz-footer">© 2026-2027 杨长老圣经训练系列</footer>
+        </main>`;
+    }
+
+    function render() {
+      if (screen === 'welcome') app.innerHTML = renderWelcome();
+      else if (screen === 'final') app.innerHTML = renderFinal();
+      else app.innerHTML = renderGame();
+    }
+
+    app.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const action = button.dataset.action;
+      const index = Number(button.dataset.index);
+      if (action === 'start' || action === 'restart') restartQuiz();
+      else if (action === 'choice' && !submitted) choiceAnswer = index;
+      else if (action === 'cloze' && !submitted) clozeAnswer = button.dataset.value;
+      else if (action === 'piece' && !submitted && !puzzleAnswer.includes(index)) puzzleAnswer.push(index);
+      else if (action === 'remove-piece' && !submitted) puzzleAnswer = puzzleAnswer.filter((piece) => piece !== index);
+      else if (action === 'submit') checkAnswer();
+      else if (action === 'next') nextQuestion();
+      else return;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
