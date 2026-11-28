@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#203b59">
+  <title>《罗马书》使人得救的福音｜30题学习测验</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "DM Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: #354653;
+      background: #f5f2eb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: #f5f2eb; }
+    button { font: inherit; }
+    .quiz-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 20px 14px;
+      animation: appear .32s ease-out both;
+    }
+    .welcome-screen {
+      align-items: center;
+      justify-content: center;
+      color: #fffaf2;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 78% 18%, rgba(220, 155, 82, .22), transparent 29%),
+        radial-gradient(ellipse at 12% 88%, rgba(113, 151, 151, .19), transparent 34%),
+        linear-gradient(138deg, #203b59, #2e526c 58%, #203e50);
+    }
+    .welcome-screen::before {
+      position: absolute;
+      content: "";
+      width: min(70vw, 570px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 38px rgba(255,255,255,.025), 0 0 0 88px rgba(255,255,255,.02);
+      top: -220px;
+      right: -210px;
+      pointer-events: none;
+    }
+    .welcome-content { width: min(100%, 520px); position: relative; z-index: 1; }
+    .welcome-mark {
+      width: 58px; height: 58px; border: 1px solid rgba(255,255,255,.28); border-radius: 50%;
+      display: grid; place-items: center; margin: 0 auto 24px; color: #e7b77c;
+    }
+    .welcome-mark svg { width: 27px; height: 27px; }
+    .welcome-eyebrow { color: #e8bd89; font-size: .73rem; letter-spacing: .2em; font-weight: 700; }
+    .welcome-title {
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-size: clamp(2rem, 7vw, 3rem);
+      line-height: 1.34; font-weight: 600; letter-spacing: .04em; margin: 13px 0 8px;
+    }
+    .welcome-subtitle { margin: 0; color: rgba(255,250,242,.78); font-size: .95rem; }
+    .welcome-details {
+      width: fit-content; max-width: 100%;
+      margin: 32px auto 24px; padding: 17px 20px; border-radius: 18px;
+      background: rgba(255,255,255,.095); border: 1px solid rgba(255,255,255,.14);
+      text-align: left; line-height: 1.9; color: rgba(255,250,242,.91); font-size: .88rem;
+    }
+    .welcome-details strong { display: block; color: #fff; font-size: .98rem; margin-bottom: 7px; }
+    .detail-row { display: flex; gap: 10px; align-items: baseline; }
+    .detail-dot { color: #e8bd89; font-size: .85rem; }
+    .welcome-note { font-size: .8rem; color: rgba(255,250,242,.68); margin: 0 0 25px; }
+    .primary-button, .next-button {
+      border: 0; background: #d9813e; color: #fff; border-radius: 999px; padding: 13px 25px;
+      min-height: 48px; font-weight: 700; cursor: pointer; box-shadow: 0 7px 17px rgba(15,30,44,.2);
+      transition: transform .18s, background-color .18s, opacity .18s;
+    }
+    .primary-button:hover, .next-button:hover { background: #c86d31; transform: translateY(-1px); }
+    .primary-button:active, .next-button:active { transform: scale(.98); }
+    .primary-button:focus-visible, .next-button:focus-visible, .option-button:focus-visible,
+    .piece-button:focus-visible, .cloze-button:focus-visible, .restart-button:focus-visible {
+      outline: 3px solid #e7a968; outline-offset: 3px;
+    }
+    .primary-button:disabled, .next-button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .welcome-screen .primary-button { min-width: 210px; }
+    .quiz-footer { margin-top: auto; padding-top: 16px; text-align: center; color: #85837e; font-size: .68rem; }
+    .welcome-screen .quiz-footer { color: rgba(255,255,255,.48); }
+    .game-screen { width: min(100%, 760px); margin: 0 auto; }
+    .game-topline { display: flex; align-items: center; justify-content: space-between; margin: 2px 2px 13px; }
+    .brand-label { color: #28445e; font-size: .88rem; font-weight: 700; letter-spacing: .04em; }
+    .restart-button {
+      border: 1px solid #dfd8cd; background: rgba(255,255,255,.58); color: #59616a;
+      border-radius: 999px; padding: 7px 13px; cursor: pointer; font-size: .76rem; font-weight: 600;
+    }
+    .restart-button:hover { background: #fff; color: #213d59; }
+    .hud {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+      padding: 11px 15px; border-radius: 16px; background: #fff;
+      box-shadow: 0 4px 14px rgba(45,53,61,.055); color: #314c65; font-size: .82rem; font-weight: 700;
+    }
+    .hud-score { text-align: right; color: #c66e30; }
+    .progress-track { height: 5px; background: #e7e0d5; border-radius: 10px; overflow: hidden; margin: 13px 4px 18px; }
+    .progress-fill { height: 100%; border-radius: inherit; background: #d98241; transition: width .3s ease; }
+    .question-card {
+      background: #fff; border: 1px solid #ebe5db; border-radius: 18px; padding: clamp(18px, 4vw, 28px);
+      box-shadow: 0 9px 26px rgba(47,54,61,.06); min-height: 350px;
+    }
+    .question-tag {
+      display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 11px;
+      color: #697785; background: #f0f1ef; font-size: .72rem; font-weight: 700; margin-bottom: 16px;
+    }
+    .question-text {
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-size: clamp(1.08rem, 3.6vw, 1.32rem); font-weight: 600;
+      line-height: 1.75; color: #2c4358; margin: 0 0 20px;
+    }
+    .options-list { display: flex; flex-direction: column; gap: 9px; }
+    .option-button {
+      display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left;
+      background: #fff; color: #454d53; border: 1px solid #e2e3df; border-radius: 12px;
+      padding: 12px 14px; cursor: pointer; line-height: 1.55; font-size: .9rem;
+      transition: border-color .16s, background-color .16s, transform .16s;
+    }
+    .option-button:hover:not(:disabled) { border-color: #91a0a9; background: #f8faf9; transform: translateX(2px); }
+    .option-index {
+      flex: 0 0 23px; width: 23px; height: 23px; display: grid; place-items: center;
+      border-radius: 50%; background: #f0f1ef; color: #687987; font-size: .72rem; font-weight: 700;
+    }
+    .option-button.selected { border-color: #314e69; background: #edf3f6; color: #28445e; }
+    .option-button.correct { border-color: #519c72; background: #e8f5ec; color: #245a38; }
+    .option-button.wrong { border-color: #c86455; background: #fbedea; color: #783c33; }
+    .puzzle-target {
+      min-height: 86px; padding: 11px; border: 2px dashed #c7c9c4; border-radius: 13px;
+      background: #f8f8f5; display: flex; align-content: flex-start; flex-wrap: wrap; gap: 8px;
+    }
+    .puzzle-target-label { color: #8a8d89; width: 100%; font-size: .75rem; }
+    .piece-button {
+      border: 0; border-radius: 999px; background: #314e69; color: #fff; padding: 8px 13px;
+      cursor: pointer; font-size: .83rem; line-height: 1.4;
+    }
+    .piece-button:hover:not(:disabled) { background: #243f58; }
+    .piece-button.used { opacity: .32; cursor: default; }
+    .puzzle-source { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 13px; border-top: 1px solid #eeece7; }
+    .puzzle-source-hint { flex-basis: 100%; color: #838983; font-size: .75rem; margin-bottom: 2px; }
+    .puzzle-selection { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .cloze-inline-gap {
+      display: inline-block; min-width: 3.2em; padding: 0 5px; margin: 0 2px;
+      text-align: center; color: #bd6542; border-bottom: 2px solid #314e69;
+      font-weight: 700; vertical-align: baseline;
+    }
+    .cloze-options { display: flex; flex-wrap: wrap; gap: 9px; }
+    .cloze-button {
+      border: 1.5px solid #536b7d; background: #fff; color: #34516a;
+      padding: 8px 15px; border-radius: 999px; cursor: pointer; font-weight: 600;
+    }
+    .cloze-button.selected { background: #314e69; color: #fff; }
+    .cloze-button.correct { border-color: #519c72; background: #e8f5ec; color: #245a38; }
+    .cloze-button.wrong { border-color: #c86455; background: #fbedea; color: #783c33; }
+    .feedback {
+      margin-top: 19px; padding: 13px 15px; border-radius: 12px; border-left: 4px solid #a9aaa5;
+      background: #f5f5f2; color: #47515a; line-height: 1.65; font-size: .87rem;
+    }
+    .feedback.correct { border-left-color: #519c72; background: #eef8f0; }
+    .feedback.wrong { border-left-color: #c86455; background: #fcf0ed; }
+    .feedback-heading { font-weight: 700; color: #2f5840; margin-bottom: 4px; }
+    .feedback.wrong .feedback-heading { color: #873e34; }
+    .feedback p { margin: 0; }
+    .action-area { display: flex; justify-content: center; margin: 17px 0 6px; }
+    .action-area .primary-button, .action-area .next-button { width: min(100%, 280px); }
+    .final-screen { align-items: center; justify-content: center; text-align: center; }
+    .final-card {
+      width: min(100%, 500px); padding: clamp(25px, 6vw, 42px); background: #fff;
+      border: 1px solid #e9e2d7; border-radius: 22px; box-shadow: 0 14px 38px rgba(44,54,64,.08);
+    }
+    .final-kicker { color: #c2783c; font-weight: 700; letter-spacing: .14em; font-size: .75rem; }
+    .final-title {
+      color: #2c4358; font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-size: clamp(1.7rem, 6vw, 2.25rem); margin: 10px 0 5px;
+    }
+    .final-subtitle { color: #79817f; margin: 0; }
+    .final-score { font-size: clamp(3.2rem, 12vw, 5rem); font-weight: 700; color: #c87435; line-height: 1.1; margin: 20px 0 4px; letter-spacing: -.05em; }
+    .final-out-of { color: #89908e; font-size: .9rem; }
+    .final-rank { margin: 22px 0 25px; padding: 15px; border-radius: 14px; background: #f6f3ed; color: #435566; line-height: 1.7; }
+    .final-screen .quiz-footer { width: 100%; }
+    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 600px) {
+      .quiz-screen { padding: 14px 13px 10px; }
+      .question-card { min-height: 0; }
+      .hud { padding: 10px 12px; font-size: .76rem; }
+      .welcome-screen { padding: 24px 19px 14px; }
+      .welcome-details { margin-top: 25px; }
+      .option-button { padding: 11px 12px; font-size: .86rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const questions = [
+      {
+        type: 'choice',
+        prompt: '《罗马书》的核心钥匙经文（罗1:17）如何概括整卷书的救恩轨迹？',
+        options: ['义人必因信得生', '行律法的必因此活着', '惟有忍耐到底的必然得救', '神爱世人甚至将独生子赐给他们'],
+        answer: 0,
+        explanation: '罗马书1:17指出“因为神的义，正在这福音上显明出来；这义是本于信，以致于信。如经上所记：‘义人必因信得生。’”这表明救恩从头到尾都是基于信心。'
+      },
+      {
+        type: 'puzzle',
+        prompt: '按《罗马书》救恩启示的顺序排列以下四个阶段：',
+        pieces: ['成圣与得荣耀（6–8章）', '定罪（1–3章）', '生活应用（12–16章）', '称义（3–5章）'],
+        order: [1, 3, 0, 2],
+        explanation: '保罗在罗马书中先论证全人类都在罪恶之下（定罪），接着阐明因信称义的恩典（称义），然后讲到与基督联合并靠圣灵过圣洁生活（成圣与得荣耀），最后落在全人献上作活祭的应用上。'
+      },
+      {
+        type: 'choice',
+        prompt: '“本于信，以致于信”（罗1:17）在《罗马书》中意味着什么？',
+        options: ['救恩从最初被称义、一生被更新、到最终得荣耀，全部基于信心', '人先凭信心入门，之后必须靠守律法维持救恩', '只有旧约的亚伯拉罕是因信得救，新约信徒则靠行为', '信心只是初信时的一个仪式，与日常成圣生活无关'],
+        answer: 0,
+        explanation: '“本于信，以致于信”是整卷罗马书的轨迹，意味着救恩的每一个阶段——从称义、成圣到得荣耀——都是基于信心，没有任何阶段是靠人的行为赚取的。'
+      },
+      {
+        type: 'cloze',
+        prompt: '保罗宣告：“我不以福音为耻；这福音本是神的___，要救一切相信的。”',
+        options: ['大能', '律法', '智慧', '审判'],
+        answer: '大能',
+        explanation: '罗马书1:16记载：“我不以福音为耻；这福音本是神的大能，要救一切相信的，先是犹太人，后是希利尼人。”'
+      },
+      {
+        type: 'choice',
+        prompt: '在罗马书1–3章中，保罗如何论证“全人类都在罪恶之下”？',
+        options: ['外邦人明明知道神却不荣耀祂；犹太人有律法却不行律法', '外邦人因为没有律法所以完全无罪，只有犹太人有罪', '只有犯了十诫的人才算罪人，其余人都是义人', '罪只存在于旧约时代，福音传开后人就不再犯罪'],
+        answer: 0,
+        explanation: '保罗在1:18–3:20中分别指出：外邦人借受造之物明明知道神，却不当作神荣耀祂；犹太人拥有律法，却同样违背律法。因此，无论是谁都在罪恶之下。'
+      },
+      {
+        type: 'cloze',
+        prompt: '《罗马书》对全人类光景的最终定罪结论是：“世人都犯了罪，亏缺了神的___。”',
+        options: ['荣耀', '慈爱', '应许', '圣洁'],
+        answer: '荣耀',
+        explanation: '罗马书3:10、23总结说：“没有义人，连一个也没有……因为世人都犯了罪，亏缺了神的荣耀。”人被定罪，靠自己无法自救。'
+      },
+      {
+        type: 'choice',
+        prompt: '神解决人类“被定罪”难题的方式是什么？',
+        options: ['不是让人自己先变好，而是借着基督的救赎“称罪人为义”', '降低神的圣洁标准，忽略人类的罪行', '要求人积累足够的善行来抵消过犯', '只拯救遵守摩西律法的犹太民族'],
+        answer: 0,
+        explanation: '罗马书4:5指出神是“称罪人为义的神”。称义不是因为人先变好了，而是神凭着耶稣基督的血，借着人的信，白白赐下的恩典。'
+      },
+      {
+        type: 'choice',
+        prompt: '根据罗马书3:24，人得以白白称义的根基是什么？',
+        options: ['耶稣基督的救赎与挽回祭', '信徒受洗后所行的善事', '人类天性中残留的良善', '定期献上牛羊的祭物'],
+        answer: 0,
+        explanation: '罗马书3:24–25阐明，人蒙神的恩典，因基督耶稣的救赎就白白地称义；神设立耶稣作挽回祭，是凭着耶稣的血，借着人的信。'
+      },
+      {
+        type: 'choice',
+        prompt: '保罗在罗马书第4章中引用哪位旧约人物作为“因信称义，不在乎行为”的典范？',
+        options: ['亚伯拉罕', '摩西', '大卫', '以利亚'],
+        answer: 0,
+        explanation: '保罗在罗马书第4章以亚伯拉罕为例，说明亚伯拉罕在受割礼之前就已经“信神，这就算为他的义”，证明称义是本乎恩、也因着信。'
+      },
+      {
+        type: 'cloze',
+        prompt: '“我们既因信称义，就借着我们的主耶稣基督得与神___。”（罗5:1）',
+        options: ['相和', '同等', '隔离', '立约'],
+        answer: '相和',
+        explanation: '罗马书5:1指出，因信称义的直接结果，就是罪得赦免，破损的关系得以修复，借着主耶稣基督与神相和。'
+      },
+      {
+        type: 'choice',
+        prompt: '如果把“称义”和“成圣”作对比，二者分别解决什么问题？',
+        options: ['称义解决我们在神面前的“地位”问题；成圣解决每日的“生活”问题', '称义解决今生的生活问题；成圣解决死后上天堂的资格问题', '称义是给外邦人的；成圣是给犹太人的', '称义是靠圣灵；成圣完全靠人咬牙克制自己'],
+        answer: 0,
+        explanation: '称义（过去）解决了我们在神面前合法地位的改变，从罪人成为被接纳的义人；成圣（现在）则是靠着圣灵的大能，在每日生活中活出新生命。'
+      },
+      {
+        type: 'choice',
+        prompt: '面对“我们可以仍在罪中，叫恩典显多吗？”的疑问，保罗在罗马书6章如何回应？',
+        options: ['断乎不可！我们在罪上死了的人，岂可仍在罪中活着呢？', '可以，因为神有无限的恩典可以随时赦免', '只要不犯大罪，偶尔活在罪中是可以接受的', '只有教会的领袖需要脱离罪恶，普通信徒不必'],
+        answer: 0,
+        explanation: '罗马书6:1–2保罗严正反问：“断乎不可！我们在罪上死了的人，岂可仍在罪中活着呢？”受洗归入基督就是与祂同死同复活，不再作罪的奴仆。'
+      },
+      {
+        type: 'cloze',
+        prompt: '罗马书6:11的关键命令：“你们向罪也当看自己是___的；向神在基督耶稣里，却当看自己是活的。”',
+        options: ['死', '软弱', '无知', '自由'],
+        answer: '死',
+        explanation: '罗6:11教导信徒一种信心的态度：“向罪也当看自己是死的；向神在基督耶稣里，却当看自己是活的。”成圣的起点是相信我们已经与基督联合。'
+      },
+      {
+        type: 'choice',
+        prompt: '罗马书第7章诚实描述了信徒内心的哪种挣扎？',
+        options: ['立志为善由得我，只是行出来由不得我（两律交战）', '信主之后就再也不会有任何犯罪的念头', '只要熟读摩西律法就能轻松胜过肉体的私欲', '外邦信徒不会有挣扎，只有犹太信徒才有挣扎'],
+        answer: 0,
+        explanation: '罗马书7章深刻描绘了信徒靠自己力量守律法时的绝望挣扎：心中顺服神的律，肉体却顺服罪的律，愿意为善却行不出来。'
+      },
+      {
+        type: 'choice',
+        prompt: '脱离罗马书第7章“两律交战”绝望光景的出路在哪里（罗8:1–4）？',
+        options: ['在于赐生命圣灵的律在基督耶稣里释放了我们', '在于制定更严格的宗教清规戒律', '在于人下定决心不再犯同样的错误', '在于离开人群过隐居修行的生活'],
+        answer: 0,
+        explanation: '罗马书8:1–2宣告：“如今，那些在基督耶稣里的就不定罪了。因为赐生命圣灵的律，在基督耶稣里释放了我，使我脱离罪和死的律了。”'
+      },
+      {
+        type: 'cloze',
+        prompt: '成圣不是靠肉体的自我克制，而是靠体贴___，治死身体的恶行。',
+        options: ['圣灵', '律法', '良心', '传统'],
+        answer: '圣灵',
+        explanation: '罗马书8:5–13教导我们，体贴肉体的就是死，体贴圣灵的乃是生命、平安；信徒要靠着圣灵治死身体的恶行。'
+      },
+      {
+        type: 'choice',
+        prompt: '在罗马书第8章中，“受造之物一同叹息劳苦，信徒也在心里叹息”体现了什么张力？',
+        options: ['已然（已得儿女名分）与未然（等候身体得赎）之间的张力', '神已经放弃世界与人类自救之间的张力', '旧约律法与新约福音互相矛盾的张力', '教会内部犹太人与外邦人分裂的张力'],
+        answer: 0,
+        explanation: '信徒虽然已经拥有神儿女的名分（已然），但仍活在堕落的世界中，需要忍耐等候身体得赎与最终荣耀的完全实现（未然）。'
+      },
+      {
+        type: 'choice',
+        prompt: '保罗如何看待今生的苦楚与将来的荣耀之间的关系（罗8:18）？',
+        options: ['现在的苦楚若比起将来要显于我们的荣耀，就不足介意了', '今生的苦楚证明神已经不再爱我们了', '基督徒只要有信心就绝对不会遇到任何苦楚', '只有忍受苦楚才能赚取进入天国的资格'],
+        answer: 0,
+        explanation: '罗马书8:18说：“我想，现在的苦楚若比起将来要显于我们的荣耀，就不足介意了。”这给了受苦中的信徒极大的永恒盼望。'
+      },
+      {
+        type: 'choice',
+        prompt: '罗马书8:28“万事都互相效力，叫爱神的人得益处”中，“益处”的核心是指什么？',
+        options: ['使我们被塑造成神儿子的模样（效法祂儿子的模样）', '保证信徒在今生必定飞黄腾达、事事顺心', '免除信徒在世上的一切疾病与患难', '让信徒能够掌控自己未来的所有境遇'],
+        answer: 0,
+        explanation: '结合上下文（罗8:29），神让万事互相效力的终极目的，不是今生的物质顺境，而是“效法祂儿子的模样”，使我们在生命上像基督。'
+      },
+      {
+        type: 'puzzle',
+        prompt: '按罗马书8:30排列“神救恩的金链”的四个环节：',
+        pieces: ['称他们为义', '预先所定下的人', '叫他们得荣耀', '又召他们来'],
+        order: [1, 3, 0, 2],
+        explanation: '罗马书8:30清晰列出神救恩的完整链条：“预先所定下的人又召他们来；所召来的人又称他们为义；所称为义的人又叫他们得荣耀。”'
+      },
+      {
+        type: 'cloze',
+        prompt: '罗马书8:38–39宣告，无论是死、是生，都不能叫我们与神的___隔绝。',
+        options: ['爱', '律法', '圣殿', '百姓'],
+        answer: '爱',
+        explanation: '得荣耀的把握不在于人自己能抓得多紧，而在于神在基督耶稣里那永不放弃、无可隔绝的爱。'
+      },
+      {
+        type: 'choice',
+        prompt: '罗马书12:1用一个“所以”开启生活应用篇，保罗劝勉信徒献上自己的动力是什么？',
+        options: ['以神的慈悲劝你们（基于1–11章所讲的全部救恩）', '以神严厉的刑罚恐吓你们', '为了报答教会同工的辛苦付出', '为了在人前赢得属灵的美名'],
+        answer: 0,
+        explanation: '“所以，弟兄们，我以神的慈悲劝你们 …”12章的奉献不是出于恐惧或律法主义，而是对前面1–11章神白白救恩的感恩回应。'
+      },
+      {
+        type: 'cloze',
+        prompt: '“将身体献上，当作___，是圣洁的，是神所喜悦的；你们如此事奉乃是理所当然的。”（罗12:1）',
+        options: ['活祭', '燔祭', '素祭', '平安祭'],
+        answer: '活祭',
+        explanation: '旧约的祭物是死的，而新约信徒则是每天在具体生活中顺服神，将整个生命献上当作“活祭”。'
+      },
+      {
+        type: 'choice',
+        prompt: '在罗马书12:1中，“将身体献上”具体代表什么含义？',
+        options: ['把每天实际的生活、行动与全人主权交托给神，过讨神喜悦的日子', '只指在主日聚会时大声唱诗和祷告', '通过苦待肉身来证明自己的虔诚', '放弃世俗的工作，全职留在教堂里'],
+        answer: 0,
+        explanation: '在圣经语境中，“身体”代表整个生命的实际行动与日常生活。真正的敬拜不仅是聚会仪式，更是每天在生活中的顺服。'
+      },
+      {
+        type: 'choice',
+        prompt: '根据罗马书12:2，信徒怎样才能察验何为神的善良、纯全、可喜悦的旨意？',
+        options: ['不要效法这个世界，只要心意更新而变化', '积极迎合世界的潮流与价值观', '依靠个人的聪明才智与社会经验去推测', '等待超自然的声音每天直接命令自己'],
+        answer: 0,
+        explanation: '罗马书12:2指出：“不要效法这个世界，只要心意更新而变化，叫你们察验何为神的善良、纯全、可喜悦的旨意。”'
+      },
+      {
+        type: 'cloze',
+        prompt: '“不要效法这个世界，只要___更新而变化，叫你们察验何为神的善良、纯全、可喜悦的旨意。”（罗12:2）',
+        options: ['心意', '外貌', '地位', '环境'],
+        answer: '心意',
+        explanation: '心意的更新，是让福音的真理重新塑造我们的思想、价值观和判断力，从而脱离世界以自我为中心的模式。'
+      },
+      {
+        type: 'choice',
+        prompt: '材料提醒，如果脱离了罗马书1–11章的恩典去单讲12章的“将身体献上”，会导致什么危险？',
+        options: ['会变成靠自己努力换取神喜悦的“律法主义”', '会让信徒变得过于懒散、不重视行为', '会让福音失去对未信者的吸引力', '会导致信徒不再需要读旧约圣经'],
+        answer: 0,
+        explanation: '若脱离前面的恩典讲奉献，就会让人以为“我要做得更好才能讨神喜悦”，这就落入了律法主义的陷阱。奉献是因为经历了慈悲，而非为了赚取慈悲。'
+      },
+      {
+        type: 'choice',
+        prompt: '材料总结福音与基督徒一生的关系时，用了一个什么比喻来形容福音？',
+        options: ['福音不仅是给未信者的“入场券”，也是给信徒一生的“燃料”', '福音只是小学课本，成熟信徒应该去学更深奥的哲学', '福音是一张保险单，买完之后就可以收进抽屉不用管了', '福音是进入天国的考试大纲，需要靠死记硬背通过'],
+        answer: 0,
+        explanation: '《罗马书》告诉我们，那使我们得救的福音，正是我们每日活出信仰的动力。它既是入场券，更是基督徒一生奔跑的燃料。'
+      },
+      {
+        type: 'puzzle',
+        prompt: '请按时间维度排列《罗马书》所启示的救恩三阶段：',
+        pieces: ['得荣耀（未来：身体得赎）', '称义（过去：地位改变）', '成圣（现在：活出新生命）'],
+        order: [1, 2, 0],
+        explanation: '救恩的完整旅程分为三个连续阶段：称义（过去，解决地位问题）→ 成圣（现在，解决生活问题）→ 得荣耀（未来，解决终极盼望问题）。'
+      },
+      {
+        type: 'cloze',
+        prompt: '“救恩的每一个环节，都不是靠着人的功德，而是因着仰望___。”',
+        options: ['耶稣基督', '摩西律法', '天使天军', '自身意志'],
+        answer: '耶稣基督',
+        explanation: '从头到尾都是信心，而信心的对象唯有耶稣基督。祂是救恩的创始成终者。'
+      }
+    ];
+
+    const TYPE_LABELS = { choice: '单选题', puzzle: '顺序拼图', cloze: '关键填空' };
+    const OPTION_MARKS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const TOTAL_POINTS = questions.length * 10;
+    const app = document.getElementById('app');
+    let screen = 'welcome';
+    let questionIndex = 0;
+    let score = 0;
+    let choiceAnswer = null;
+    let clozeAnswer = null;
+    let puzzleAnswer = [];
+    let submitted = false;
+    let isCorrect = false;
+
+    function shuffleOptions() {
+      questions.forEach((question) => {
+        if (question.type === 'choice') {
+          const correctText = question.options[question.answer];
+          for (let i = question.options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [question.options[i], question.options[j]] = [question.options[j], question.options[i]];
+          }
+          question.answer = question.options.indexOf(correctText);
+        } else if (question.type === 'cloze') {
+          for (let i = question.options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [question.options[i], question.options[j]] = [question.options[j], question.options[i]];
+          }
+        }
+      });
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function resetQuestion() {
+      choiceAnswer = null;
+      clozeAnswer = null;
+      puzzleAnswer = [];
+      submitted = false;
+      isCorrect = false;
+    }
+
+    function startQuiz() {
+      shuffleOptions();
+      questionIndex = 0;
+      score = 0;
+      resetQuestion();
+      screen = 'game';
+      render();
+    }
+
+    function restartQuiz() { startQuiz(); }
+
+    function canSubmit(question) {
+      if (question.type === 'choice') return choiceAnswer !== null;
+      if (question.type === 'cloze') return clozeAnswer !== null;
+      return puzzleAnswer.length === question.order.length;
+    }
+
+    function checkAnswer() {
+      if (submitted) return;
+      const question = questions[questionIndex];
+      if (!canSubmit(question)) return;
+      if (question.type === 'choice') isCorrect = choiceAnswer === question.answer;
+      else if (question.type === 'cloze') isCorrect = clozeAnswer === question.answer;
+      else isCorrect = puzzleAnswer.every((piece, index) => piece === question.order[index]);
+      submitted = true;
+      if (isCorrect) score += 10;
+      render();
+    }
+
+    function nextQuestion() {
+      if (questionIndex + 1 >= questions.length) {
+        screen = 'final';
+      } else {
+        questionIndex += 1;
+        resetQuestion();
+      }
+      render();
+    }
+
+    function rankMessage() {
+      const ratio = score / TOTAL_POINTS;
+      if (ratio >= .9) return '你对《罗马书》的救恩脉络掌握扎实。愿这卷书所启示的福音，成为你一生奔跑的燃料。';
+      if (ratio >= .7) return '你已掌握许多关键线索。可以回顾错题的解析，再次思想“本于信，以致于信”的恩典。';
+      if (ratio >= .5) return '学习仍在继续。重读罗马书的结构与关键经文，让称义、成圣与得荣耀的真理扎根心中。';
+      return '每一次回到经文，都是新的开始。愿你继续在福音中经历神的大能与慈悲。';
+    }
+
+    function renderWelcome() {
+      return `
+        <main class="quiz-screen welcome-screen">
+          <div class="welcome-content">
+            <div class="welcome-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 7v14"></path><path d="M3 18V5a1 1 0 0 1 1-1h4a4 4 0 0 1 4 4 4 4 0 0 1 4-4h4a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"></path>
+              </svg>
+            </div>
+            <div class="welcome-eyebrow">圣经纵览 · 罗马书</div>
+            <h1 class="welcome-title">《罗马书》<br>使人得救的福音</h1>
+            <p class="welcome-subtitle">本于信，以致于信，献上自己为活祭</p>
+            <section class="welcome-details" aria-label="测试说明">
+              <strong>30 题连续测试 · 即时解析</strong>
+              <div class="detail-row"><span class="detail-dot" aria-hidden="true">—</span><span>单选题：辨认罗马书的救恩核心</span></div>
+              <div class="detail-row"><span class="detail-dot" aria-hidden="true">—</span><span>顺序拼图：梳理救恩启示的脉络</span></div>
+              <div class="detail-row"><span class="detail-dot" aria-hidden="true">—</span><span>关键填空：完成经文与真理要点</span></div>
+            </section>
+            <p class="welcome-note">答对一题得 10 分 · 满分 ${TOTAL_POINTS} 分</p>
+            <button class="primary-button" data-action="start">开始测试</button>
+          </div>
+          <footer class="quiz-footer">© 2026-2027 杨长老圣经训练系列</footer>
+        </main>`;
+    }
+
+    function renderFinal() {
+      return `
+        <main class="quiz-screen final-screen">
+          <section class="final-card" aria-labelledby="final-title">
+            <div class="final-kicker">罗马书 · 学习完成</div>
+            <h1 class="final-title" id="final-title">测试结束</h1>
+            <p class="final-subtitle">你的最终成绩</p>
+            <div class="final-score">${score}</div>
+            <div class="final-out-of">满分 ${TOTAL_POINTS} 分</div>
+            <div class="final-rank">${rankMessage()}</div>
+            <button class="primary-button" data-action="restart">↻　重新开始</button>
+          </section>
+          <footer class="quiz-footer">© 2026-2027 杨长老圣经训练系列</footer>
+        </main>`;
+    }
+
+    function renderChoice(question) {
+      return `<div class="options-list" role="group" aria-label="选择一个答案">
+        ${question.options.map((option, index) => {
+          let stateClass = choiceAnswer === index ? ' selected' : '';
+          if (submitted && index === question.answer) stateClass = ' correct';
+          else if (submitted && choiceAnswer === index) stateClass = ' wrong';
+          return `<button type="button" class="option-button${stateClass}" data-action="choice" data-index="${index}" ${submitted ? 'disabled' : ''} aria-pressed="${choiceAnswer === index}">
+            <span class="option-index" aria-hidden="true">${OPTION_MARKS[index] || index + 1}</span>
+            <span>${escapeHTML(option)}</span>
+          </button>`;
+        }).join('')}
+      </div>`;
+    }
+
+    function renderPuzzle(question) {
+      const target = puzzleAnswer.length
+        ? puzzleAnswer.map((pieceIndex, orderIndex) =>
+            `<button type="button" class="piece-button" data-action="remove-piece" data-index="${pieceIndex}" ${submitted ? 'disabled' : ''} aria-label="移除第 ${orderIndex + 1} 项：${escapeHTML(question.pieces[pieceIndex])}">
+              <span>${orderIndex + 1}. </span>${escapeHTML(question.pieces[pieceIndex])}
+            </button>`).join('')
+        : '<span class="puzzle-target-label">依次点选下方词块，排列答案</span>';
+      const correction = submitted && !isCorrect
+        ? `<div class="puzzle-selection"><span class="puzzle-source-hint">正确顺序</span>
+            ${question.order.map((pieceIndex, index) => `<span class="piece-button">${index + 1}. ${escapeHTML(question.pieces[pieceIndex])}</span>`).join('')}
+          </div>`
+        : '';
+      return `<div>
+        <div class="puzzle-target" aria-label="已排列的内容">${target}</div>
+        <div class="puzzle-source" role="group" aria-label="可选词块">
+          <span class="puzzle-source-hint">点选词块加入排列；再次点选已放入的词块可移除</span>
+          ${question.pieces.map((piece, index) => {
+            const used = puzzleAnswer.includes(index);
+            return `<button type="button" class="piece-button${used ? ' used' : ''}" data-action="piece" data-index="${index}" ${submitted || used ? 'disabled' : ''} aria-pressed="${used}">${escapeHTML(piece)}</button>`;
+          }).join('')}
+        </div>${correction}
+      </div>`;
+    }
+
+    function renderCloze(question) {
+      return `<div>
+        <div class="cloze-options" role="group" aria-label="选择填空词语">
+          ${question.options.map((option) => {
+            let stateClass = clozeAnswer === option ? ' selected' : '';
+            if (submitted && option === question.answer) stateClass = ' selected correct';
+            else if (submitted && clozeAnswer === option) stateClass = ' wrong';
+            return `<button type="button" class="cloze-button${stateClass}" data-action="cloze" data-value="${escapeHTML(option)}" ${submitted ? 'disabled' : ''} aria-pressed="${clozeAnswer === option}">${escapeHTML(option)}</button>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    function renderGame() {
+      const question = questions[questionIndex];
+      const progress = ((questionIndex + 1) / questions.length) * 100;
+      const promptParts = question.type === 'cloze' ? question.prompt.split('___') : null;
+      const questionTitle = promptParts
+        ? `${escapeHTML(promptParts[0])}<span class="cloze-inline-gap" aria-label="${escapeHTML(clozeAnswer ?? '待填写')}">${clozeAnswer === null ? '　' : escapeHTML(clozeAnswer)}</span>${escapeHTML(promptParts.slice(1).join(''))}`
+        : escapeHTML(question.prompt);
+      let interaction = '';
+      if (question.type === 'choice') interaction = renderChoice(question);
+      if (question.type === 'puzzle') interaction = renderPuzzle(question);
+      if (question.type === 'cloze') interaction = renderCloze(question);
+      const feedback = submitted
+        ? `<div class="feedback ${isCorrect ? 'correct' : 'wrong'}" role="status" aria-live="polite">
+            <div class="feedback-heading">${isCorrect ? '回答正确 · +10 分' : '再认识一次'}</div>
+            <p>${escapeHTML(question.explanation)}</p>
+          </div>`
+        : '';
+      const button = submitted
+        ? `<button class="next-button" data-action="next">${questionIndex + 1 === questions.length ? '查看成绩' : '下一题'}</button>`
+        : `<button class="primary-button" data-action="submit" ${canSubmit(question) ? '' : 'disabled'}>提交答案</button>`;
+      return `
+        <main class="quiz-screen game-screen">
+          <div class="game-topline">
+            <div class="brand-label">罗马书：使人得救的福音</div>
+            <button class="restart-button" data-action="restart">↻　重新开始</button>
+          </div>
+          <section class="hud" aria-label="测验进度">
+            <span>罗马书</span><span>${questionIndex + 1} / ${questions.length}</span><span class="hud-score">${score} 分</span>
+          </section>
+          <div class="progress-track" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="${questions.length}" aria-valuenow="${questionIndex + 1}">
+            <div class="progress-fill" style="width:${progress}%"></div>
+          </div>
+          <section class="question-card" aria-labelledby="question-prompt">
+            <div class="question-tag">${TYPE_LABELS[question.type]}</div>
+            <h1 class="question-text" id="question-prompt">${questionTitle}</h1>
+            ${interaction}${feedback}
+          </section>
+          <div class="action-area">${button}</div>
+          <footer class="quiz-footer">© 2026-2027 杨长老圣经训练系列</footer>
+        </main>`;
+    }
+
+    function render() {
+      if (screen === 'welcome') app.innerHTML = renderWelcome();
+      else if (screen === 'final') app.innerHTML = renderFinal();
+      else app.innerHTML = renderGame();
+    }
+
+    app.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const action = button.dataset.action;
+      const index = Number(button.dataset.index);
+      if (action === 'start' || action === 'restart') restartQuiz();
+      else if (action === 'choice' && !submitted) choiceAnswer = index;
+      else if (action === 'cloze' && !submitted) clozeAnswer = button.dataset.value;
+      else if (action === 'piece' && !submitted && !puzzleAnswer.includes(index)) puzzleAnswer.push(index);
+      else if (action === 'remove-piece' && !submitted) puzzleAnswer = puzzleAnswer.filter((piece) => piece !== index);
+      else if (action === 'submit') checkAnswer();
+      else if (action === 'next') nextQuestion();
+      else return;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
