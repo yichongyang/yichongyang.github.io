@@ -24,8 +24,8 @@
       display: flex;
       flex-direction: column;
       padding: 20px 20px 14px;
-      animation: appear .32s ease-out both;
     }
+    .quiz-screen.enter { animation: appear .32s ease-out both; }
     .welcome-screen {
       align-items: center;
       justify-content: center;
@@ -538,6 +538,7 @@
     let puzzleAnswer = [];
     let submitted = false;
     let isCorrect = false;
+    let animateNext = true;
 
     function shuffleOptions() {
       questions.forEach((question) => {
@@ -577,6 +578,7 @@
       score = 0;
       resetQuestion();
       screen = 'game';
+      animateNext = true;
       render();
     }
 
@@ -597,6 +599,7 @@
       else isCorrect = puzzleAnswer.every((piece, index) => piece === question.order[index]);
       submitted = true;
       if (isCorrect) score += 10;
+      animateNext = false;
       render();
     }
 
@@ -607,6 +610,7 @@
         questionIndex += 1;
         resetQuestion();
       }
+      animateNext = false;
       render();
     }
 
@@ -620,7 +624,7 @@
 
     function renderWelcome() {
       return `
-        <main class="quiz-screen welcome-screen">
+        <main class="quiz-screen welcome-screen${animateNext ? ' enter' : ''}">
           <div class="welcome-content">
             <div class="welcome-mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -645,7 +649,7 @@
 
     function renderFinal() {
       return `
-        <main class="quiz-screen final-screen">
+        <main class="quiz-screen final-screen${animateNext ? ' enter' : ''}">
           <section class="final-card" aria-labelledby="final-title">
             <div class="final-kicker">约翰福音 · 学习完成</div>
             <h1 class="final-title" id="final-title">测试结束</h1>
@@ -686,7 +690,7 @@
           </div>`
         : '';
       return `<div>
-        <div class="puzzle-target" aria-label="已排列的内容">${target}</div>
+        <div class="puzzle-target" aria-label="已排列的内容" data-role="puzzle-target">${target}</div>
         <div class="puzzle-source" role="group" aria-label="可选词块">
           <span class="puzzle-source-hint">点选词块加入排列；再次点选已放入的词块可移除</span>
           ${question.pieces.map((piece, index) => {
@@ -731,7 +735,7 @@
         ? `<button class="next-button" data-action="next">${questionIndex + 1 === questions.length ? '查看成绩' : '下一题'}</button>`
         : `<button class="primary-button" data-action="submit" ${canSubmit(question) ? '' : 'disabled'}>提交答案</button>`;
       return `
-        <main class="quiz-screen game-screen">
+        <main class="quiz-screen game-screen${animateNext ? ' enter' : ''}">
           <div class="game-topline">
             <div class="brand-label">约翰福音：救恩启示的高潮</div>
             <button class="restart-button" data-action="restart">↻　重新开始</button>
@@ -756,6 +760,54 @@
       if (screen === 'welcome') app.innerHTML = renderWelcome();
       else if (screen === 'final') app.innerHTML = renderFinal();
       else app.innerHTML = renderGame();
+      animateNext = false;
+    }
+
+    // ---- In-place selection updates (no full re-render) ----
+    function updateSubmitButton() {
+      const question = questions[questionIndex];
+      const btn = document.querySelector('[data-action="submit"]');
+      if (btn) btn.disabled = !canSubmit(question);
+    }
+
+    function syncChoiceUI() {
+      document.querySelectorAll('.option-button').forEach((btn, i) => {
+        btn.classList.toggle('selected', choiceAnswer === i);
+        btn.setAttribute('aria-pressed', choiceAnswer === i);
+      });
+      updateSubmitButton();
+    }
+
+    function syncClozeUI() {
+      document.querySelectorAll('.cloze-button').forEach((btn) => {
+        const val = btn.dataset.value;
+        btn.classList.toggle('selected', clozeAnswer === val);
+        btn.setAttribute('aria-pressed', clozeAnswer === val);
+      });
+      const gap = document.querySelector('.cloze-inline-gap');
+      if (gap) gap.textContent = clozeAnswer === null ? '　' : clozeAnswer;
+      updateSubmitButton();
+    }
+
+    function syncPuzzleUI() {
+      const question = questions[questionIndex];
+      const targetEl = document.querySelector('[data-role="puzzle-target"]');
+      if (targetEl) {
+        targetEl.innerHTML = puzzleAnswer.length
+          ? puzzleAnswer.map((pieceIndex, orderIndex) =>
+              `<button type="button" class="piece-button" data-action="remove-piece" data-index="${pieceIndex}" aria-label="移除第 ${orderIndex + 1} 项：${escapeHTML(question.pieces[pieceIndex])}">
+                <span>${orderIndex + 1}. </span>${escapeHTML(question.pieces[pieceIndex])}
+              </button>`).join('')
+          : '<span class="puzzle-target-label">依次点选下方词块，排列答案</span>';
+      }
+      document.querySelectorAll('.puzzle-source .piece-button').forEach((btn) => {
+        const i = Number(btn.dataset.index);
+        const used = puzzleAnswer.includes(i);
+        btn.classList.toggle('used', used);
+        btn.disabled = used;
+        btn.setAttribute('aria-pressed', used);
+      });
+      updateSubmitButton();
     }
 
     app.addEventListener('click', (event) => {
@@ -763,15 +815,26 @@
       if (!button) return;
       const action = button.dataset.action;
       const index = Number(button.dataset.index);
-      if (action === 'start' || action === 'restart') restartQuiz();
-      else if (action === 'choice' && !submitted) choiceAnswer = index;
-      else if (action === 'cloze' && !submitted) clozeAnswer = button.dataset.value;
-      else if (action === 'piece' && !submitted && !puzzleAnswer.includes(index)) puzzleAnswer.push(index);
-      else if (action === 'remove-piece' && !submitted) puzzleAnswer = puzzleAnswer.filter((piece) => piece !== index);
-      else if (action === 'submit') checkAnswer();
-      else if (action === 'next') nextQuestion();
-      else return;
-      render();
+
+      if (action === 'start' || action === 'restart') {
+        restartQuiz();
+      } else if (action === 'choice' && !submitted) {
+        choiceAnswer = index;
+        syncChoiceUI();
+      } else if (action === 'cloze' && !submitted) {
+        clozeAnswer = button.dataset.value;
+        syncClozeUI();
+      } else if (action === 'piece' && !submitted && !puzzleAnswer.includes(index)) {
+        puzzleAnswer.push(index);
+        syncPuzzleUI();
+      } else if (action === 'remove-piece' && !submitted) {
+        puzzleAnswer = puzzleAnswer.filter((piece) => piece !== index);
+        syncPuzzleUI();
+      } else if (action === 'submit') {
+        checkAnswer();
+      } else if (action === 'next') {
+        nextQuestion();
+      }
     });
 
     render();
