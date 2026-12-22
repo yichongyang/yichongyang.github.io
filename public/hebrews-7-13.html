@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>希伯来书登峰造极挑战</title>
+    <style>
+        :root {
+    	    --primary: #f28c28;
+            --primary-light: #fff0dc;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --text: #2c3e50;
+            --bg: #f8f9fa;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+        header { background: white; text-align: center; padding: 20px 10px; border-bottom: 2px solid var(--primary-light); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        header h1 { font-size: 1.6rem; color: var(--primary); margin-bottom: 5px; }
+        header p { font-size: 0.9rem; color: #7f8c8d; }
+        .container { flex: 1; max-width: 500px; width: 100%; margin: 0 auto; padding: 15px; display: flex; flex-direction: column; }
+        .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); flex: 1; display: flex; flex-direction: column; }
+        .stage-banner { background: var(--primary-light); color: var(--primary); font-weight: bold; padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; margin-bottom: 15px; display: inline-block; align-self: flex-start; }
+        .progress-text { font-size: 0.85rem; color: #95a5a6; text-align: right; margin-bottom: 10px; }
+        .question-text { font-size: 1.1rem; font-weight: bold; margin-bottom: 20px; color: #34495e; }
+        
+        /* 题型 1: 选择题样式 */
+        .options-container { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+        .option-btn { border: 2px solid #bdc3c7; background: white; padding: 14px; border-radius: 8px; font-size: 1rem; text-align: left; cursor: pointer; transition: all 0.2s; color: var(--text); }
+        .option-btn:active { transform: scale(0.98); }
+        button, .puzzle-block { touch-action: manipulation; }
+        .option-btn:focus-visible, .puzzle-block:focus-visible, .btn:focus-visible { outline: 3px solid #c39bd3; outline-offset: 2px; }
+        .btn { min-height: 48px; }
+        .option-btn.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: bold; }
+        
+        /* 题型 2: 拼块/连线题样式 */
+        .puzzle-container { display: flex; flex-direction: column; gap: 15px; }
+        .puzzle-instruction { font-size: 0.9rem; color: #7f8c8d; background: #f0f3f4; padding: 10px; border-radius: 6px; margin-bottom: 10px; }
+        .puzzle-row { border: 1px dashed #bdc3c7; padding: 12px; border-radius: 8px; background: #fafafa; }
+        .puzzle-label { font-weight: bold; color: var(--primary); font-size: 0.95rem; margin-bottom: 8px; }
+        .puzzle-options { display: flex; flex-wrap: wrap; gap: 8px; }
+        .puzzle-block { border: 1px solid #ccc; background: white; padding: 8px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .puzzle-block.selected { background: var(--primary); color: white; border-color: var(--primary); }
+        
+        /* 题型 3: 填空题样式 */
+        .fill-container { display: flex; flex-direction: column; gap: 15px; }
+        .fill-input { width: 100%; border: 2px solid #bdc3c7; padding: 12px; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+        .fill-input:focus { border-color: var(--primary); }
+        
+        /* 结果与反馈 */
+        .feedback { margin-top: 15px; padding: 12px; border-radius: 8px; font-size: 0.95rem; display: none; }
+        .feedback.correct { background: #e8f8f5; color: var(--success); border: 1px solid var(--success); }
+        .feedback.wrong { background: #fdebd0; color: var(--error); border: 1px solid var(--error); }
+        .explanation { font-size: 0.85rem; color: #7f8c8d; margin-top: 5px; }
+        
+        /* 底部控制按钮 */
+        .control-panel { margin-top: auto; padding-top: 20px; display: flex; gap: 10px; }
+        .btn { flex: 1; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn:disabled { background: #ccc; color: #666; box-shadow: none; cursor: not-allowed; }
+        
+        /* 总结与过渡页 */
+        .page { display: none; flex-direction: column; height: 100%; justify-content: center; align-items: center; text-align: center; }
+        .page.active { display: flex; }
+        .icon-large { font-size: 4rem; margin-bottom: 20px; }
+        .score-display { font-size: 3rem; font-weight: bold; color: var(--primary); margin: 15px 0; }
+        
+        footer { text-align: center; padding: 15px; font-size: 0.8rem; color: #bdc3c7; border-top: 1px solid #eee; background: white; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>📖 希伯来书登峰造极</h1>
+        <p>第七至十三章 • 终极闯三关挑战</p>
+    </header>
+
+    <div class="container">
+        <!-- 欢迎/开始界面 -->
+        <div id="start-page" class="page active">
+            <div class="icon-large">🏔️</div>
+            <h2 style="margin-bottom: 10px;">准备好登顶了吗？</h2>
+            <p style="color:#7f8c8d; margin-bottom: 30px; padding:0 20px;">经历了前六章“炉火纯青”的积淀，现在让我们进入7-13章，仰望创始成终的耶稣，冲击属灵的最高峰！</p>
+            <button class="btn btn-primary" style="width: 80%;" onclick="startGame()">开始挑战</button>
+        </div>
+
+        <!-- 游戏主战场 -->
+        <div id="game-page" class="page">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div id="stage-banner" class="stage-banner">第一关: 更美之约</div>
+                    <div style="text-align:right;"><div id="progress-text" class="progress-text">1 / 10</div><div id="score-text" class="progress-text">得分：0</div></div>
+                </div>
+                
+                <div id="question-text" class="question-text">题目加载中...</div>
+                
+                <!-- 动态载入题型的区域 -->
+                <div id="interactive-content" style="width:100%;"></div>
+                
+                <!-- 反馈区 -->
+                <div id="feedback-box" class="feedback"></div>
+                
+                <!-- 底部交互控制 -->
+                <div class="control-panel">
+                    <button id="submit-btn" class="btn btn-primary" onclick="submitAnswer()">提交答案</button>
+                    <button id="next-btn" class="btn btn-success" onclick="nextQuestion()" style="display:none;">下一题</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 关卡完成过渡页 -->
+        <div id="stage-clear-page" class="page">
+            <div class="icon-large">🎉</div>
+            <h2>关卡完成</h2>
+            <p id="stage-clear-msg" style="margin: 10px 0; color:#7f8c8d;"></p>
+            <button class="btn btn-primary" style="width: 80%; margin-top:20px;" onclick="enterNextStage()">进入下一关</button>
+        </div>
+
+        <!-- 终极结算页 -->
+        <div id="result-page" class="page">
+            <div class="icon-large">🏆</div>
+            <h2>挑战结束</h2>
+            <p>你的最终成绩</p>
+            <div id="final-score" class="score-display">0 分</div>
+            <p id="rank-title" style="font-weight:bold; margin-bottom:30px; font-size:1.2rem; color:var(--primary);"></p>
+            <button class="btn btn-primary" style="width: 80%;" onclick="restartGame()">重新开始</button>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 拿城华人圣经教会 | 版权所有
+    </footer>
+
+    <script>
+        // 游戏题目数据库 (7-13章)
+        const quizData = [
+            // === 第一关：选择题 (1-10题) ===
+            {
+                stage: 1, type: "choice",
+                question: "根据第7章，麦基洗德名字的意思是“公义的王”，他又是撒冷王，意思是：",
+                options: ["A. 和平的王", "B. 荣耀的王", "C. 永生的王", "D. 圣洁的王"],
+                answer: 0,
+                explanation: "希伯来书 7:2 —— 察其名意，头一个解出来就是公义的王，他又名撒冷王，就是和平的王的意思。"
+            },
+            {
+                stage: 1, type: "choice",
+                question: "圣经形容麦基洗德“无父、无母、无族谱、无生之始、无命之终”，他是与谁相似，永远为祭司？",
+                options: ["A. 亚伯拉罕", "B. 摩西", "C. 神的儿子", "D. 天使长米迦勒"],
+                answer: 2,
+                explanation: "希伯来书 7:3 —— 他无父、无母、无族谱、无生之始、无命之终，乃是与神的儿子相似，永远为祭司。"
+            },
+            {
+                stage: 1, type: "choice",
+                question: "耶稣之所以能作更美之约的执事，不是照属肉体的条例，乃是照着什么样的大能？",
+                options: ["A. 移山填海的大能", "B. 无穷之生命的大能", "C. 胜过仇敌的大能", "D. 掌管万有的大能"],
+                answer: 1,
+                explanation: "希伯来书 7:16 —— 他成为祭司，并不是照属肉体的条例，乃是照无穷之生命的大能。"
+            },
+            {
+                stage: 1, type: "choice",
+                question: "希伯来书第8章指出，耶稣作了更美之约的中保，这约是凭什么应许设立的？",
+                options: ["A. 更美", "B. 更多", "C. 更古老", "D. 更长久"],
+                answer: 0,
+                explanation: "希伯来书 8:6 —— 如今耶稣所得的职任是更美的，正如他作更美之约的中保；这约原是凭更美之应许设立的。"
+            },
+            {
+                stage: 1, type: "choice",
+                question: "新约里，主说：‘我要将我的律法放在他们心思里，写在他们的哪里？’",
+                options: ["A. 石版上", "B. 衣服上", "C. 心上", "D. 额头上"],
+                answer: 2,
+                explanation: "希伯来书 8:10 —— 我要将我的律法放在他们心思里，写在他们心上。"
+            },
+            {
+                stage: 1, type: "choice",
+                question: "第9章提到第二幔子后又有一层帐幕，叫作什么？",
+                options: ["A. 圣所", "B. 至圣所", "C. 院子", "D. 法柜"],
+                answer: 1,
+                explanation: "希伯来书 9:3 —— 第二层帐幕后又有一层帐幕，叫作至圣所。"
+            },
+            {
+                stage: 1, type: "choice",
+                question: "旧约祭司每年带血进入至圣所，但基督是通过什么，一次进入圣所，成了永远赎罪的事？",
+                options: ["A. 天使的引领", "B. 自己的血", "C. 完美的祷告", "D. 律法的功德"],
+                answer: 1,
+                explanation: "希伯来书 9:12 —— 并且不用山羊和牛犊的血，乃用自己的血，一次进入圣所，成了永远赎罪的事。"
+            },
+            {
+                stage: 1, type: "choice",
+                question: "希伯来书 9:27 的经典宣告：“按着定命，人人都有一死”，死后还有什么？",
+options: ["A. 轮回", "B. 审判", "C. 复活", "D. 享福"],
+answer: 1,
+explanation: "希伯来书 9:27 —— 按着定命，人人都有一死，死后且有审判。"
+},
+{
+stage: 1, type: "choice",
+question: "第10章指出，旧约的律法只是将来美事的什么，不是本物的真像？",
+options: ["A. 钥匙", "B. 影子", "C. 反射", "D. 预告"],
+answer: 1,
+explanation: "希伯来书 10:1 —— 律法既是将来美事的影子，不是本物的真像。"
+},
+{
+stage: 1, type: "choice",
+question: "耶稣用祂的身体为我们开了一条又新又活的路，这条路是从哪里经过的？",
+options: ["A. 旷野", "B. 约旦河", "C. 幔子", "D. 圣殿大门"],
+answer: 2,
+explanation: "希伯来书 10:20 —— 是藉着他给我们开了一条又新又活的路，从幔子经过，这幔子就是他的身体。"
+},
+// === 第二关：拼块/连线匹配题 (11-20题) ===
+{
+stage: 2, type: "puzzle",
+question: "根据第11章信心伟人榜，请选出最精准的对应拼块：",
+label: "信就是所望之事的实底，是：",
+blocks: ["未见之事的确据", "已见之事的真实", "心中盼望的幸福", "律法完全的总结"],
+answer: "未见之事的确据",
+explanation: "希伯来书 11:1 —— 信就是所望之事的实底，是未见之事的确据。"
+},
+{
+stage: 2, type: "puzzle",
+question: "请为这位信心先贤选择正确的生平见证拼块：",
+label: "以诺因着信被接去，不至于见死，并且：",
+blocks: ["得了神喜悦他的明证", "建造了方舟预备救全家", "生了以撒作应许的后嗣", "看见了那不能看见的王"],
+answer: "得了神喜悦他的明证",
+explanation: "希伯来书 11:5 —— 以诺因着信，被接去，不至于见死，人也找不着他，因为神已经把他接去了；只是他被接去以先，已经得了神喜悦他的明证。"
+},
+{
+stage: 2, type: "puzzle",
+question: "请为这位信心先贤选择正确的生平见证拼块：",
+label: "挪亚因着信，既蒙神指示未见的事，就动了敬畏的心：",
+blocks: ["预备了一只方舟", "离开了本地本族", "将以撒献为燔祭", "拒绝被称为法老女儿之子"],
+answer: "预备了一只方舟",
+explanation: "希伯来书 11:7 —— 挪亚因着信，既蒙神指示未见的事，动了敬畏的心，预备了一只方舟，使他全家得救。"
+},
+{
+stage: 2, type: "puzzle",
+question: "请为这位信心先贤选择正确的生平见证拼块：",
+label: "亚伯拉罕因着信，蒙召的时候就遵命出去，往：",
+blocks: ["将来要得为业的地方去", "埃及避难的地方去", "西奈山立约的地方去", "巴比伦被掳的地方去"],
+answer: "将来要得为业的地方去",
+explanation: "希伯来书 11:8 —— 亚伯拉罕因着信，蒙召的时候就遵命出去，往将来要得为业的地方去；出去的时候，还不知往哪里去。"
+},
+{
+stage: 2, type: "puzzle",
+question: "请为这位信心先贤选择正确的生平见证拼块：",
+label: "因着信，撒拉虽然过了生育的年龄，还能怀孕，因她以为：",
+blocks: ["那应许她的是可信的", "自己的身体依然强壮", "夏甲可以代替她", "这只是一个美丽的梦"],
+answer: "那应许她的是可信的",
+explanation: "希伯来书 11:11 —— 因着信，连撒拉自己，虽然过了生育的岁数，还能得着应许的力量，因她以为那应许她的是可信的。"
+},
+{
+stage: 2, type: "puzzle",
+question: "请为信心伟人们的共同期盼选择正确的拼块：",
+label: "这些信心的先贤承认自己在地上是客旅，是寄居的，他们羡慕的是：",
+blocks: ["一个更美的家乡在天上", "地上巴比伦的荣耀财富", "回到埃及享受安乐生活", "在旷野建造稳固的城池"],
+answer: "一个更美的家乡在天上",
+explanation: "希伯来书 11:16 —— 他们却羡慕一个更美的家乡，就是在天上的。"
+},
+{
+stage: 2, type: "puzzle",
+question: "请为这位信心先贤选择正确的生平见证拼块：",
+label: "以撒因着信，就指着将来的事，给谁祝福？",
+blocks: ["雅各和以扫", "约瑟和他的儿子", "罗得和他的后裔", "大卫和所罗门"],
+answer: "雅各和以扫",
+explanation: "希伯来书 11:20 —— 以撒因着信，就指着将来的事给雅各、以扫祝福。"
+},
+{
+stage: 2, type: "puzzle",
+question: "请为这位信心先贤选择正确的生平见证拼块：",
+label: "摩西因着信，长大了就不肯称为：",
+blocks: ["法老女儿之子", "埃及的最高宰相", "旷野的游牧酋长", "以色列的君王"],
+answer: "法老女儿之子",
+explanation: "希伯来书 11:24 —— 摩西因着信，长大了就不肯称为法老女儿之子。"
+},
+{
+stage: 2, type: "puzzle",
+question: "请为这位信心先贤选择正确的生平见证拼块：",
+label: "摩西看为基督受的凌辱比埃及的财物更宝贵，因他想望：",
+blocks: ["得赏赐", "回米甸", "作领袖", "免受苦"],
+answer: "得赏赐",
+explanation: "希伯来书 11:26 —— 他看为基督受的凌辱比埃及的财物更宝贵，因他想望得赏赐。"
+},
+{
+stage: 2, type: "puzzle",
+question: "请为这位信心先贤选择正确的生平见证拼块：",
+label: "妓女喇合因着信，曾和和平平地接待探子，就不与哪些人一同灭亡？",
+blocks: ["那些不顺从的人", "耶利哥的君王们", "迦南地的巨人们", "法老的追兵们"],
+answer: "那些不顺从的人",
+explanation: "希伯来书 11:31 —— 妓女喇合因着信，曾和和平平地接待探子，就不与那些不顺从的人一同灭亡。"
+},
+// === 第三关：填空题 (21-30题) ===
+{
+stage: 3, type: "fill",
+question: "【金句填空】请根据第12章填入空缺的核心词（提示：四个字）：",
+label: "我们既有这许多的见证人，如同云彩围着我们，就当放下各样的重担，脱去容易缠累的罪，存心忍耐，奔那摆在我们前头的路程，仰望为我们信心________的耶稣。",
+answer: "创始成终",
+explanation: "希伯来书 12:1-2 —— 仰望为我们信心创始成终的耶稣。"
+},
+{
+stage: 3, type: "fill",
+question: "【经文填空】根据第12章，神管教我们是为了我们的益处，使我们在祂的什么上有份？",
+label: "生身的父管教我们，都是随自己的意思管教几天；惟有万灵的父管教我们，是要我们得益处，使我们在祂的_______上有份。",
+answer: "圣洁",
+explanation: "希伯来书 12:10 —— 惟有万灵的父管教我们，是要我们得益处，使我们在他的圣洁上有份。"
+},
+{
+stage: 3, type: "fill",
+question: "【经文填空】根据第12章，我们应当追求圣洁，因为非圣洁不能怎么样？",
+label: "你们要追求与众人和睦，并要追求圣洁；非圣洁没有人能_______。",
+answer: "见主",
+explanation: "希伯来书 12:14 —— 你们要追求与众人和睦，并要追求圣洁；非圣洁没有人能见主。"
+},
+{
+stage: 3, type: "fill",
+question: "【经文填空】第12章警告信徒不要像谁一样因一碗红豆汤卖了长子的名分？",
+label: "恐怕有淫乱的，有贪恋世俗如_______的，他因了一点食物把自己长子的名分卖了。",
+answer: "以扫",
+explanation: "希伯来书 12:16 —— 恐怕有淫乱的，有贪恋世俗如以扫的，他因了一点食物把自己长子的名分卖了。"
+},
+{
+stage: 3, type: "fill",
+question: "【经文填空】第12章宣告我们所承受的国度是怎样的国度？（提示：四个字）",
+label: "所以我们既得了________的国，就当感恩，照神所喜悦的，用虔诚、敬畏的心事奉神。",
+answer: "不能震动",
+explanation: "希伯来书 12:28 —— 所以我们既得了不能震动的国，就当感恩……"
+},
+{
+stage: 3, type: "fill",
+question: "【经文填空】第13章开头提到关于接待客旅的教导，不知不觉就接待了谁？",
+label: "不可忘记用爱心接待客旅；因为曾有接待客旅的，不知不觉就接待了_______。",
+answer: "天使",
+explanation: "希伯来书 13:2 —— 不可忘记用爱心接待客旅；因为曾有接待客旅的，不知不觉就接待了天使。"
+},
+{
+stage: 3, type: "fill",
+question: "【金句填空】第13章宣告关于耶稣基督永恒不变性的伟大宣告：",
+label: "耶稣基督昨日、今日、一直到_______，是一样的。",
+answer: "永远",
+explanation: "希伯来书 13:8 —— 耶稣基督昨日、今日、一直到永远，是一样的。"
+},
+{
+stage: 3, type: "fill",
+question: "【经文填空】根据13章，耶稣为了用自己的血叫百姓成圣，是在哪里受苦？",
+label: "所以，耶稣要用自己的血叫百姓成圣，也就在_______受苦。",
+answer: "城门外",
+explanation: "希伯来书 13:12 —— 所以，耶稣要用自己的血叫百姓成圣，也就在城门外受苦。"
+},
+{
+stage: 3, type: "fill",
+question: "【经文填空】根据13章，我们应当靠着耶稣，常常以什么为祭献给神？",
+label: "我们应当靠着耶稣，常常以_______为祭献给神，这就是那承认主名之人嘴唇的果子。",
+answer: "颂赞",
+explanation: "希伯来书 13:15 —— 我们应当靠着耶稣，常常以颂赞为祭献给神，这就是那承认主名之人嘴唇的果子。"
+},
+{
+stage: 3, type: "fill",
+question: "【经文填空】第13章教导我们对引导我们、牧养我们的人应当持什么态度？",
+label: "你们要_______那些引导你们的，且要顺服；因他们为你们的灵魂时刻警醒。",
+answer: "依从",
+explanation: "希伯来书 13:17 —— 你们要依从那些引导你们的，且要顺服；因他们为你们的灵魂时刻警醒。"
+}
+];
+let currentQuestionIndex = 0;
+let score = 0;
+let currentSelectedAnswer = null;
+const stageNames = {
+1: "第一关: 更美之约（选择）",
+2: "第二关: 信心见证（拼块）",
+3: "第三关: 至圣所内（填空）"
+};
+function showPage(pageId) {
+document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+document.getElementById(pageId).classList.add('active');
+window.scrollTo(0, 0);
+}
+function startGame() {
+currentQuestionIndex = 0;
+score = 0;
+showPage('game-page');
+loadQuestion();
+}
+function loadQuestion() {
+const q = quizData[currentQuestionIndex];
+document.getElementById('stage-banner').innerText = stageNames[q.stage];
+document.getElementById('progress-text').innerText = `${(currentQuestionIndex % 10) + 1} / 10`;
+    document.getElementById('score-text').innerText = `得分：${score}`;
+document.getElementById('question-text').innerText = q.question;
+const container = document.getElementById('interactive-content');
+container.innerHTML = '';
+document.getElementById('feedback-box').style.display = 'none';
+document.getElementById('submit-btn').style.display = 'block';
+document.getElementById('submit-btn').disabled = true;
+document.getElementById('next-btn').style.display = 'none';
+currentSelectedAnswer = null;
+if (q.type === 'choice') {
+const optionsDiv = document.createElement('div');
+optionsDiv.className = 'options-container';
+q.options.forEach((opt, idx) => {
+const btn = document.createElement('button');
+btn.className = 'option-btn';
+btn.innerText = opt;
+btn.onclick = () => selectChoice(idx, btn);
+optionsDiv.appendChild(btn);
+});
+container.appendChild(optionsDiv);
+}
+else if (q.type === 'puzzle') {
+const puzzleDiv = document.createElement('div');
+puzzleDiv.className = 'puzzle-container';
+const inst = document.createElement('div');
+inst.className = 'puzzle-instruction';
+inst.innerText = "请从下方选择正确的拼块放入虚线框中：";
+const row = document.createElement('div');
+row.className = 'puzzle-row';
+const label = document.createElement('div');
+label.className = 'puzzle-label';
+label.innerText = q.label;
+const dropzone = document.createElement('div');
+dropzone.id = 'puzzle-dropzone';
+dropzone.style.cssText = "min-height:38px; border:2px dashed var(--primary); border-radius:6px; padding:6px; background:#fff; font-weight:bold; color:var(--primary); text-align:center;";
+dropzone.innerText = "【等待放入拼块】";
+row.appendChild(label);
+row.appendChild(dropzone);
+const optContainer = document.createElement('div');
+optContainer.className = 'puzzle-options';
+const shuffledBlocks = [...q.blocks].sort(() => Math.random() - 0.5);
+shuffledBlocks.forEach(blk => {
+const blockBtn = document.createElement('div');
+blockBtn.className = 'puzzle-block';
+blockBtn.innerText = blk;
+blockBtn.onclick = () => selectPuzzleBlock(blk, blockBtn);
+optContainer.appendChild(blockBtn);
+});
+puzzleDiv.appendChild(inst);
+puzzleDiv.appendChild(row);
+puzzleDiv.appendChild(optContainer);
+container.appendChild(puzzleDiv);
+}
+else if (q.type === 'fill') {
+const fillDiv = document.createElement('div');
+fillDiv.className = 'fill-container';
+const label = document.createElement('div');
+label.style.cssText = "font-size:1rem; margin-bottom:15px; color:#555; background:#f9f9f9; padding:12px; border-radius:6px; border-left:4px solid var(--primary);";
+label.innerText = q.label;
+const input = document.createElement('input');
+input.type = 'text';
+input.className = 'fill-input';
+input.placeholder = '请输入答案短语...';
+input.onkeydown = (e) => { if (e.key === 'Enter' && !document.getElementById('submit-btn').disabled) submitAnswer(); };
+        input.oninput = (e) => {
+currentSelectedAnswer = e.target.value.trim();
+document.getElementById('submit-btn').disabled = currentSelectedAnswer.length === 0;
+};
+fillDiv.appendChild(label);
+fillDiv.appendChild(input);
+container.appendChild(fillDiv);
+}
+}
+function selectChoice(index, btn) {
+currentSelectedAnswer = index;
+document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+btn.classList.add('selected');
+document.getElementById('submit-btn').disabled = false;
+}
+function selectPuzzleBlock(value, btn) {
+currentSelectedAnswer = value;
+document.querySelectorAll('.puzzle-block').forEach(b => b.classList.remove('selected'));
+btn.classList.add('selected');
+const dz = document.getElementById('puzzle-dropzone');
+dz.innerText = value;
+dz.style.borderStyle = "solid";
+dz.style.backgroundColor = "var(--primary-light)";
+document.getElementById('submit-btn').disabled = false;
+}
+function submitAnswer() {
+const q = quizData[currentQuestionIndex];
+const feedbackBox = document.getElementById('feedback-box');
+let isCorrect = false;
+if (q.type === 'choice') {
+isCorrect = (currentSelectedAnswer === q.answer);
+} else if (q.type === 'puzzle') {
+isCorrect = (currentSelectedAnswer === q.answer);
+} else if (q.type === 'fill') {
+const normalize = value => String(value).replace(/[\s，。！？、；：,.!?;:「」『』“”‘’]/g, '').toLowerCase();
+        isCorrect = normalize(currentSelectedAnswer) === normalize(q.answer);
+}
+feedbackBox.style.display = 'block';
+if (isCorrect) {
+score += 10;
+feedbackBox.className = 'feedback correct';
+feedbackBox.innerHTML = `<strong>恭喜答对！+10分</strong><div class="explanation">${q.explanation}</div>`;
+} else {
+feedbackBox.className = 'feedback wrong';
+let correctDisplay = q.type === 'choice' ? q.options[q.answer] : q.answer;
+feedbackBox.innerHTML = `<strong>遗憾答错</strong><br>正确答案是：${correctDisplay}<div class="explanation">${q.explanation}</div>`;
+}
+document.getElementById('submit-btn').style.display = 'none';
+document.getElementById('next-btn').style.display = 'block';
+}
+function nextQuestion() {
+currentQuestionIndex++;
+if (currentQuestionIndex === 10 || currentQuestionIndex === 20) {
+showStageClear();
+} else if (currentQuestionIndex >= quizData.length) {
+showResult();
+} else {
+loadQuestion();
+}
+}
+function showStageClear() {
+let completedStage = currentQuestionIndex === 10 ? 1 : 2;
+document.getElementById('stage-clear-msg').innerText = `你已经成功通过了第 ${completedStage} 关的考验！当前总积分：${score} 分。`;
+showPage('stage-clear-page');
+}
+function enterNextStage() {
+showPage('game-page');
+loadQuestion();
+}
+function showResult() {
+document.getElementById('final-score').innerText = `${score} / ${quizData.length * 10} 分`;
+let rank = "";
+if (score >= 270) rank = "👑 登峰造极 — 得着那不可震动的国！";
+else if (score >= 240) rank = "🧗‍♂️ 进入幔内 — 真理的攀登者";
+else if (score >= 180) rank = "🔥 竭力追求 — 生命奔跑者";
+else rank = "🥛 仍需努力·熟练仁义的道理";
+document.getElementById('rank-title').innerText = rank;
+showPage('result-page');
+}
+function restartGame() {
+showPage('start-page');
+}
+
+</script>
+</body>
+</html>
